@@ -1,7 +1,7 @@
 /**
  * In-memory copy of the extracted data, shared by all bot commands.
  *
- * A port of skill/pf2e/scripts/pf.py and skill/hero/scripts/hero.py (load/rank/grep). Records
+ * A port of skills/pf2e/scripts/pf.py and skills/hero/scripts/hero.py (load/rank/grep). Records
  * are [game, file stem, line] tuples. Store.load() holds PF2e and SF2e for /sf, and its
  * only("pf", ["pf2e"]) the PF2e part for /pf; Store.loadHero() holds HERO System 6e and 5e for
  * /hero; Store.loadCypher() holds the Cypher System SRD for /cypher (game "cypher");
@@ -24,10 +24,10 @@ const LORE_STEMS = new Set(["creatures", "monsters"]); // files whose records ca
 const SEARCH_FIRST = ["rules", "conditions", "actions", "traits", "spells", "feats", "class-features", "equipment"];
 export const SEP = "§"; // joins game, file stem and name in autocomplete values
 
-export const DEFAULT_DATA = resolve(import.meta.dir, "../../skill/pf2e/data");
-export const DEFAULT_HERO_DATA = resolve(import.meta.dir, "../../skill/hero/data");
-export const DEFAULT_CYPHER_DATA = resolve(import.meta.dir, "../../skill/cypher/data");
-export const DEFAULT_DND_DATA = resolve(import.meta.dir, "../../skill/dnd5e/data");
+export const DEFAULT_DATA = resolve(import.meta.dir, "../../skills/pf2e/data");
+export const DEFAULT_HERO_DATA = resolve(import.meta.dir, "../../skills/hero/data");
+export const DEFAULT_CYPHER_DATA = resolve(import.meta.dir, "../../skills/cypher/data");
+export const DEFAULT_DND_DATA = resolve(import.meta.dir, "../../skills/dnd5e/data");
 export const CYPHER = "cypher";
 
 export function nameOf(rec: Rec): string {

@@ -1,13 +1,13 @@
 /**
  * Turn a compact record line into Discord markdown pages.
  *
- * PF2e/SF2e record format (see skill/pf2e/SKILL.md):
+ * PF2e/SF2e record format (see skills/pf2e/SKILL.md):
  *   Name|kind level|SRC [R]|label:value|...|description
- * HERO System record format (see skill/hero/SKILL.md):
+ * HERO System record format (see skills/hero/SKILL.md):
  *   Name|kind|system|id:XMLID|label:value|...|definition
- * Cypher System record format (see skill/cypher/SKILL.md):
+ * Cypher System record format (see skills/cypher/SKILL.md):
  *   Name|kind|label:value|...|text
- * D&D 5e record format (see skill/dnd5e/SKILL.md):
+ * D&D 5e record format (see skills/dnd5e/SKILL.md):
  *   Name|kind|label:value|...|text
  */
 import type { Rec } from "./store";

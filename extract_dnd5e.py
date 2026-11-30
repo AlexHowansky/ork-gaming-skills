@@ -521,7 +521,7 @@ def humanize(formula):
         p = m.group(1)
         if p.startswith("scale."):
             adv = SCALES.get((EDITION[0], p.split(".", 1)[1]))
-            return adv.get("title") if adv else p.split(".")[-1]
+            return adv_title(adv) if adv else p.split(".")[-1]
         m2 = re.fullmatch(r"abilities\.(\w+)\.(mod|value|dc)", p)
         if m2:
             return f"{ABILITIES.get(m2.group(1), m2.group(1))} {'modifier' if m2.group(2) == 'mod' else m2.group(2)}"
@@ -552,6 +552,11 @@ def damage_formula(part):
 
 
 # ---------------------------------------------------------------- actors (derived NPC statistics)
+
+def adv_title(a):
+    """An advancement's label: 'title', or 'name' in newer packs (e.g. the 6.1 classes24 ScaleValues)."""
+    return a.get("title") or a.get("name")
+
 
 def advancements(d):
     adv = g(d, "system", "advancement", default=[]) or []
@@ -1234,10 +1239,10 @@ def scale_text(path):
     vals = [(lvl, scale_value(c.get("type"), v, g(c, "distance", "units"))) for lvl, v in steps]
     vals = [(lvl, v) for lvl, v in vals if v]
     if not vals:
-        return adv.get("title")
+        return adv_title(adv)
     seq = "; ".join(f"level {lvl} {v}" if i else (v if lvl == "1" else f"level {lvl} {v}")
                     for i, (lvl, v) in enumerate(vals))
-    return f"{adv.get('title')} ({seq})"
+    return f"{adv_title(adv)} ({seq})"
 
 
 def enrich_item(cfg, label, ctx):
@@ -1561,7 +1566,7 @@ def levels_table(d, ed):
                 if doc:
                     by[lvl].append(doc["name"])
         elif t == "ItemChoice" and lvl is not None:
-            by[lvl].append(a.get("title") or "choice")
+            by[lvl].append(adv_title(a) or "choice")
         elif t == "Subclass":
             by[lvl].append(f"{d['name']} Subclass")
         elif t == "AbilityScoreImprovement" and lvl is not None:
@@ -1571,7 +1576,7 @@ def levels_table(d, ed):
             steps = sorted((c.get("scale") or {}).items(), key=lambda kv: int(kv[0]))
             vals = [f"{lv} {scale_value(c.get('type'), v, g(c, 'distance', 'units'))}" for lv, v in steps]
             if vals:
-                scales.append(f"{a.get('title')}: " + ", ".join(vals))
+                scales.append(f"{adv_title(a)}: " + ", ".join(vals))
     feats = "; ".join(f"{lvl}: {', '.join(dict.fromkeys(names))}" for lvl, names in sorted(by.items()) if names)
     return feats, " / ".join(scales)
 

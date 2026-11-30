@@ -260,7 +260,7 @@ describe.skipIf(!dnd.records.length)("dnd", () => {
     const page = render.render(first("Fighter", "dnd2024", "classes")).pages[0]!;
     expect(page).toContain("**Features**\n**1** Fighting Style, Second Wind, Weapon Mastery\n**2** Action Surge");
     expect(page).toContain("• Second Wind: 1: 2, 4: 3, 10: 4");
-    expect(page).toContain("\n**Primary Ability** Strength or Dexterity\n**Hit Point Die** D10 per Fighter level");
+    expect(page).toContain("**Hit Die** d10 · **Primary Ability** Strength or Dexterity");
   });
 
   test("tables: grid when the cells line up, else one row per line", () => {
