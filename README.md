@@ -1,6 +1,6 @@
 # ork-gaming-skills
 
-Provides tools to extract and convert role playing game system rules to a small portable format that can be efficently referenced by AI skills. It also includes a [one-shot](#one-shot-game-master) skill that has Claude run a short Roll For Shoes adventure as the Game Master.
+Provides tools to extract and convert role playing game system rules to a small portable format that can be efficently referenced by AI skills. It also includes a [one-shot](#one-shot-game-master) skill that has an AI run a short Roll For Shoes adventure as the Game Master.
 
 *No third-party content is included or redistributed here. This repository contains software only to manipulate data.*
 
@@ -8,7 +8,7 @@ Provides tools to extract and convert role playing game system rules to a small 
 
 - Python 3.6 or later (standard library only)
 - Network access to github.com
-- Claude Code, to use the skills (the `one-shot` skill also works with Codex CLI and ChatGPT; see [Using it with ChatGPT](#using-it-with-chatgpt))
+- An AI tool that supports skills (`SKILL.md` folders), such as Claude Code or Codex CLI. The rules skills (`pf2e`, `hero`, `cypher`, `dnd5e`) need a shell or code execution tool with Python 3 to run their lookup scripts. The `one-shot` skill also works in ChatGPT; see [Using it without Claude](#using-it-without-claude).
 
 ## Includes
 
@@ -22,7 +22,7 @@ Provides tools to extract and convert role playing game system rules to a small 
 
 ### Pathfinder/Starfinder
 
-Extracts the Pathfinder 2e and Starfinder 2e compendium data published by the [Foundry VTT PF2e system](https://github.com/foundryvtt/pf2e) and turns it into a compact, grep-friendly reference. It also installs a Claude Code skill (`pf2e`) so Claude looks up rules there instead of answering from memory.
+Extracts the Pathfinder 2e and Starfinder 2e compendium data published by the [Foundry VTT PF2e system](https://github.com/foundryvtt/pf2e) and turns it into a compact, grep-friendly reference. It also provides a skill (`pf2e`) so the AI looks up rules there instead of answering from memory.
 
 The data comes from the `json-assets.zip` file attached to each upstream release. There are separate releases for each game, tagged `pf2e-X.Y.Z` and `sf2e-X.Y.Z`. Together the two zips are about 40 MB. The extracted data is about 42 MB of plain text, one record per line, covering spells, feats, actions, conditions, traits, items, classes, ancestries, deities, creatures, hazards, rules journals, and more.
 
@@ -61,7 +61,7 @@ Without `--rules`, `extract_hero.py` uses `$ORK_HERO_RULES`, then `../ork-hero-e
 
 ### Cypher System
 
-Extracts the Cypher System Reference Document from the [Cypher SRD Compendium](https://github.com/mrkwnzl/cyphersystem-compendium) Foundry VTT module and turns it into the same compact format. It also installs a Claude Code skill (`cypher`) so Claude looks up rules there instead of answering from memory.
+Extracts the Cypher System Reference Document from the [Cypher SRD Compendium](https://github.com/mrkwnzl/cyphersystem-compendium) Foundry VTT module and turns it into the same compact format. It also provides a skill (`cypher`) so the AI looks up rules there instead of answering from memory.
 
 The data comes from the `release.zip` file attached to each upstream release (about 44 MB, mostly token images). The module stores its compendiums as LevelDB databases. `extract_cypher.py` reads them with its own small reader, so it still needs only the standard library. The extracted data is about 3 MB of plain text: abilities, skills and inabilities, cyphers, artifacts, equipment, weapons, armor, creatures and NPCs, vehicles and starships, power shifts, roll tables, and the full SRD text (including the genre rulebooks), one record per line. The SRD's types, flavors, descriptors and foci can be looked up by name.
 
@@ -75,7 +75,7 @@ It downloads `release.zip` into memory (nothing is written to disk) and writes `
 
 ### Dungeons & Dragons 5e
 
-Extracts the D&D 5e System Reference Documents from the [Foundry VTT dnd5e system](https://github.com/foundryvtt/dnd5e) and turns them into the same compact format. Both rule sets are included: the 2024 rules (SRD 5.2) and the 2014 rules (SRD 5.1). It also installs a Claude Code skill (`dnd5e`) so Claude looks up rules there instead of answering from memory.
+Extracts the D&D 5e System Reference Documents from the [Foundry VTT dnd5e system](https://github.com/foundryvtt/dnd5e) and turns them into the same compact format. Both rule sets are included: the 2024 rules (SRD 5.2) and the 2014 rules (SRD 5.1). It also provides a skill (`dnd5e`) so the AI looks up rules there instead of answering from memory.
 
 The data comes from the `dnd5e-release-X.Y.Z.zip` file attached to each upstream release. The zip is about 110 MB, but almost all of that is token art. `extract_dnd5e.py` reads the zip's directory and fetches only the compendium packs (about 11 MB) with HTTP range requests. The packs are LevelDB databases, read with the same small reader as the Cypher extractor. The extracted data is about 4 MB of plain text, split into `2024/` and `2014/`: spells and spell lists, classes, subclasses and class features, species, backgrounds, feats, equipment and magic items, monsters, monster features, vehicles, monster lore, the rules and glossary, and roll tables, one record per line.
 
@@ -91,28 +91,28 @@ Nothing is written to disk except the output in `skills/dnd5e/data/` next to the
 
 ### One-shot Game Master
 
-The `one-shot` skill has Claude act as Game Master for a short one-shot adventure using the Roll For Shoes system. It needs no extracted data. Ask Claude to run a one-shot (or mention Roll For Shoes) and it will ask for a genre, a target length, the number of players, and anything to keep out of the game, then each character's name and description. Every character starts with only `Do Anything 1` and earns new skills by rolling all sixes.
+The `one-shot` skill has an AI act as Game Master for a short one-shot adventure using the Roll For Shoes system. It doesn't need Claude: it works with any AI tool that reads `SKILL.md` skills (such as Claude Code or Codex CLI), and in ChatGPT as a Custom GPT (see [Using it without Claude](#using-it-without-claude)). It needs no extracted data. Ask the AI to run a one-shot (or mention Roll For Shoes) and it will ask for a genre, a target length, the number of players, and anything to keep out of the game, then each character's name and description. Every character starts with only `Do Anything 1` and earns new skills by rolling all sixes.
 
-The story is hidden and discovered through play: Claude plans a secret truth, NPCs with wants, fears and secrets, and clues, and paces the adventure to the requested length (by the real clock when it has a shell, otherwise by roll count). It rolls its own opposition dice with a tool before the player reports a total, so it can't fudge them. Several players can share one session by writing `Name: I do X` (`OOC:` for out-of-character talk).
+The story is hidden and discovered through play: the GM plans a secret truth, NPCs with wants, fears and secrets, and clues, and paces the adventure to the requested length (by the real clock when it has a shell, otherwise by roll count). It rolls its own opposition dice with a tool before the player reports a total, so it can't fudge them. Without a tool for rolling, it asks a player to roll the opposition dice. Several players can share one session by writing `Name: I do X` (`OOC:` for out-of-character talk).
 
-Each session keeps two files in a `sessions/` directory inside the skill directory (`skills/one-shot/sessions/`), named from the date and a slug of the adventure title:
+When the AI can write files, each session keeps two files in a `sessions/` directory inside the skill directory (`skills/one-shot/sessions/`), named from the date and a slug of the adventure title:
 
-- `YYYY-MM-DD-<slug>.gm-notes.md`: hidden GM notes (the truth, NPC secrets, planned beats, pacing, current state). Claude writes this file through a subagent so its contents don't appear on screen. Don't open it until the session ends. To avoid permission prompts that would show the notes, allow `Write` and `Edit` on the skill's `sessions/` directory in `.claude/settings.json` before playing (Claude suggests the exact rules when a session starts).
+- `YYYY-MM-DD-<slug>.gm-notes.md`: hidden GM notes (the truth, NPC secrets, planned beats, pacing, current state). Don't open it until the session ends. The GM tries to write this file without showing its contents on screen. In Claude Code it does this through a subagent. To avoid permission prompts that would show the notes, allow `Write` and `Edit` on the skill's `sessions/` directory in `.claude/settings.json` before playing (the GM suggests the exact rules when a session starts). Tools that can't hide the writes are covered below.
 - `YYYY-MM-DD-<slug>.md`: the public session log, with the play-by-play, roll log, skill advancement, NPCs, final character sheets and sequel hooks.
 
-To play a sequel, give Claude a previous session log and it imports the characters and their skills.
+To play a sequel, give the AI a previous session log and it imports the characters and their skills.
 
-#### Using it with ChatGPT
+#### Using it without Claude
 
 The same `SKILL.md` works outside Claude Code:
 
-- **Codex CLI:** Codex reads the same skill format. Link the skill into Codex's user skills directory and start a new Codex session:
+- **Codex CLI and other skill-aware tools:** link the skill into the tool's skills directory and start a new session. For Codex:
 
   ```sh
   mkdir -p ~/.agents/skills && ln -sfn "$PWD/skills/one-shot" ~/.agents/skills/one-shot
   ```
 
-  If Codex can't hand file writes to a subagent that hides them, the skill offers two options: show GM note writes on screen (players look away), or keep the notes in the model's own reasoning.
+  If the tool can't hand file writes to a subagent that hides them, the skill offers two options: show GM note writes on screen (players look away), or keep the notes in the model's own reasoning.
 - **ChatGPT (Custom GPT):** follow [`skills/one-shot/chatgpt-gpt-instructions.md`](skills/one-shot/chatgpt-gpt-instructions.md). It covers uploading `SKILL.md` as a Knowledge file and pasting the GPT instructions. There are no session files: the GM keeps its secrets in its own reasoning, and the session log appears in the chat (and as a download) at each scene change.
 
 ## Install the skills
@@ -121,7 +121,20 @@ The same `SKILL.md` works outside Claude Code:
 ./install_skills.sh
 ```
 
-This symlinks `skills/pf2e`, `skills/hero`, `skills/cypher`, `skills/dnd5e` and `skills/one-shot` into `~/.claude/skills/`. Pass skill names (`./install_skills.sh pf2e`) to link only some. Extract the data first (`one-shot` needs none). Start a new Claude Code session afterwards so the skills load.
+This symlinks `skills/pf2e`, `skills/hero`, `skills/cypher`, `skills/dnd5e` and `skills/one-shot` into `~/.claude/skills/`, for Claude Code. Pass skill names (`./install_skills.sh pf2e`) to link only some. Extract the data first (`one-shot` needs none). Start a new Claude Code session afterwards so the skills load.
+
+### Other AI tools
+
+Each skill is a self-contained folder: `SKILL.md`, plus `scripts/` and `data/` for the rules skills. The skill files refer to everything relative to their own folder and don't depend on any one tool, so any tool that reads `SKILL.md` skills can use them. Link or copy the folders into that tool's skills directory. For example, for Codex CLI:
+
+```sh
+mkdir -p ~/.agents/skills
+for s in pf2e hero cypher dnd5e one-shot; do ln -sfn "$PWD/skills/$s" ~/.agents/skills/$s; done
+```
+
+Start a new session afterwards so the skills load. If a tool copies the skill instead of following a symlink, copy it again after re-extracting the data.
+
+The rules skills run their Python lookup script through the tool's shell or code execution sandbox. Without one, the AI falls back to searching the data files with whatever search it has, and says that it did. That works less well, because records can be 20+ KB on a single line.
 
 ## Querying the data by hand
 
@@ -207,25 +220,25 @@ extract_cypher.py             # cyphersystem-compendium release.zip (LevelDB pac
 extract_dnd5e.py              # dnd5e system release zip (LevelDB packs, range-fetched) -> compact text
 install_skills.sh             # link skills into ~/.claude/skills
 skills/pf2e/
-  SKILL.md                    # when Claude uses the skill; record format legend
+  SKILL.md                    # when the AI uses the skill; record format legend
   scripts/pf.py               # lookup / search tool
   data/                       # generated, not committed (see .gitignore)
     VERSION  sources.txt      # release tags; source-code abbreviations
     pf2e/*.txt  sf2e/*.txt    # one file per category, plus index.txt
 skills/hero/
-  SKILL.md                    # when Claude uses the skill; record format legend
+  SKILL.md                    # when the AI uses the skill; record format legend
   scripts/hero.py             # lookup / search tool
   data/                       # generated, not committed (Hero Games' copyright)
     VERSION                   # HERO Designer build the data came from
     5e/*.txt  6e/*.txt        # one file per category, plus index.txt
 skills/cypher/
-  SKILL.md                    # when Claude uses the skill; record format legend
+  SKILL.md                    # when the AI uses the skill; record format legend
   scripts/cypher.py           # lookup / search tool
   data/                       # generated, not committed (see .gitignore)
     VERSION                   # release tag
     *.txt                     # one file per category, plus index.txt
 skills/dnd5e/
-  SKILL.md                    # when Claude uses the skill; record format legend
+  SKILL.md                    # when the AI uses the skill; record format legend
   scripts/dnd5e.py            # lookup / search tool
   data/                       # generated, not committed (see .gitignore)
     VERSION                   # release tag

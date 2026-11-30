@@ -5,19 +5,20 @@ description: Dungeons & Dragons 5th Edition (D&D 5e) rules reference — both th
 
 # D&D 5e reference
 
-All data lives under this skill's directory in `data/2024/<category>.txt` (SRD 5.2) and `data/2014/<category>.txt` (SRD 5.1), **one record per line**. Source release tag: `data/VERSION`. The content is the System Reference Document plus the Free Rules material bundled with the system (the 2024 basic rules chapters and the species, class, background and monster appendices). It is not the full Player's Handbook, Monster Manual or Dungeon Master's Guide. If something isn't found, it may not be in this material. Say so rather than guessing.
+All paths below are relative to the skill directory, which is the directory that contains this `SKILL.md` file. Data lives in `data/2024/<category>.txt` (SRD 5.2) and `data/2014/<category>.txt` (SRD 5.1), **one record per line**. Source release tag: `data/VERSION`. The content is the System Reference Document plus the Free Rules material bundled with the system (the 2024 basic rules chapters and the species, class, background and monster appendices). It is not the full Player's Handbook, Monster Manual or Dungeon Master's Guide. If something isn't found, it may not be in this material. Say so rather than guessing.
 
-## How to look things up (use Bash)
+## How to look things up
 
-`scripts/dnd5e.py` is at this skill's base directory. Always call it with that absolute path.
-- `scripts/dnd5e.py "Name" ["Name2" ...]` prints full records with one field per line. It matches exact names first, then prefixes, then substrings, case-insensitive. For `Journal > Page` records an exact match on the page name alone also counts, so `Grappled` finds `Rules Glossary > Grappled`. You can pass several names in one call. 2024 records are listed before 2014.
-- `scripts/dnd5e.py -s 'regex'` runs a full-text search and lists matching record names with context. Use it for concepts or when you don't know the name.
+Run the lookup script from a shell or code execution tool. It needs Python 3 and nothing else. Call it by its absolute path: join the skill directory and `scripts/dnd5e.py`, e.g. `python3 /path/to/skills/dnd5e/scripts/dnd5e.py "Fireball"`.
+- `dnd5e.py "Name" ["Name2" ...]` prints full records with one field per line. It matches exact names first, then prefixes, then substrings, case-insensitive. For `Journal > Page` records an exact match on the page name alone also counts, so `Grappled` finds `Rules Glossary > Grappled`. You can pass several names in one call. 2024 records are listed before 2014.
+- `dnd5e.py -s 'regex'` runs a full-text search and lists matching record names with context. Use it for concepts or when you don't know the name.
 - Options:
   - `-e 2024` or `-e 2014`: limit to one edition.
   - `-f <category>`: limit to one file, e.g. `spells`, `monsters`, `rules`, `class-features`.
   - `-n N`: maximum number of results.
   - `-r`: raw single-line output.
-- Don't use the Grep or Read tools on the data files. Rules pages can be 20+ KB on a single line, and those tools truncate long lines. Plain `grep` through Bash is fine, e.g. `grep -i '^fireball|' data/2024/spells.txt`.
+- Don't open the data files with file-viewing or file-search tools. Rules pages can be 20+ KB on a single line, and many of those tools truncate long lines or load far too much text. Plain `grep` in a shell is fine, e.g. `grep -i '^fireball|' data/2024/spells.txt`.
+- If you can't run commands, search the data files with whatever search your platform offers, looking for the record name at the start of a line followed by `|`. Say that you couldn't run the lookup script, and don't fill gaps from memory without saying so.
 
 Strategy:
 1. Work out which edition the user means. Default to 2024 unless they say 2014, "5e legacy", or use 2014-only terms (race, subrace, "Monster Manual 2014"). Many names exist in both editions with different rules, so always say which edition you're quoting. If the edition is unclear and the two differ, give both.

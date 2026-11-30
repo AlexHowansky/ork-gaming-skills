@@ -5,20 +5,21 @@ description: HERO System (5th and 6th Edition; Champions, Fantasy Hero, etc.) ch
 
 # HERO System reference
 
-All data lives under this skill's directory: `data/{6e,5e}/<category>.txt`, **one record per line**. It comes from HERO Designer's rules templates, so it covers what a character builder needs: every ability's cost structure, Adders, Advantages and Limitations with their values, option tables, and the short definition HERO Designer shows in its help pane. 5e definitions often cite the rulebook page. It does **not** hold the rulebooks' prose on combat, the Speed Chart, damage tables, Knockback, Range Modifiers, Presence Attacks and so on. If a question needs that, say the answer comes from general knowledge, not this data. The HERO Designer build it came from is in `data/VERSION`.
+All paths below are relative to the skill directory, which is the directory that contains this `SKILL.md` file. Data lives in `data/{6e,5e}/<category>.txt`, **one record per line**. It comes from HERO Designer's rules templates, so it covers what a character builder needs: every ability's cost structure, Adders, Advantages and Limitations with their values, option tables, and the short definition HERO Designer shows in its help pane. 5e definitions often cite the rulebook page. It does **not** hold the rulebooks' prose on combat, the Speed Chart, damage tables, Knockback, Range Modifiers, Presence Attacks and so on. If a question needs that, say the answer comes from general knowledge, not this data. The HERO Designer build it came from is in `data/VERSION`.
 
-## How to look things up (use Bash)
+## How to look things up
 
-`scripts/hero.py` is at this skill's base directory. Always call it with that absolute path.
-- `scripts/hero.py "Name" ["Name2" ...]` prints full records with one field per line. It matches exact names (or exact `id`s, e.g. `ENERGYBLAST`) first, then prefixes, then substrings, case-insensitive. You can pass several names in one call. 6e results come before 5e.
-- `scripts/hero.py -s 'regex'` runs a full-text search and lists matching record names with context. Use it for concepts or when you don't know the name.
+Run the lookup script from a shell or code execution tool. It needs Python 3 and nothing else. Call it by its absolute path: join the skill directory and `scripts/hero.py`, e.g. `python3 /path/to/skills/hero/scripts/hero.py "Flight"`.
+- `hero.py "Name" ["Name2" ...]` prints full records with one field per line. It matches exact names (or exact `id`s, e.g. `ENERGYBLAST`) first, then prefixes, then substrings, case-insensitive. You can pass several names in one call. 6e results come before 5e.
+- `hero.py -s 'regex'` runs a full-text search and lists matching record names with context. Use it for concepts or when you don't know the name.
 - Options:
   - `-g 6e|5e`: limit to one edition. **Default to 6e** unless the user says 5e/5ER, names a 5e-only thing, or the context is clearly 5e.
   - `-f <category>`: limit to one file, e.g. `powers`, `modifiers`, `skills`.
   - `-t <system>`: limit to one HERO Designer template, e.g. `Main6E`, `Vehicle6E`, `Base`.
   - `-n N`: maximum number of results.
   - `-r`: raw single-line output.
-- Don't use the Grep or Read tools on the data files. Some records are several KB on one line, and those tools truncate long lines. Plain `grep` through Bash is fine, e.g. `grep -i '^flight|' data/6e/powers.txt`.
+- Don't open the data files with file-viewing or file-search tools. Some records are several KB on one line, and many of those tools truncate long lines or load far too much text. Plain `grep` in a shell is fine, e.g. `grep -i '^flight|' data/6e/powers.txt`.
+- If you can't run commands, search the data files with whatever search your platform offers, looking for the record name at the start of a line followed by `|`. Say that you couldn't run the lookup script, and don't fill gaps from memory without saying so.
 
 Strategy:
 1. For a named thing (Power, Advantage, Limitation, Skill, Talent, Perk, maneuver, Complication), run `hero.py "Name"`.
