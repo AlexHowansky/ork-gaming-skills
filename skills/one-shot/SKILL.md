@@ -370,6 +370,8 @@ skill used), one level higher than the skill used, and of a narrower scope.
 The level 2 skill should be very generic. The level 3 skill should be focused on
 one thing. The level 4 skill should be nonsensically specific.
 
+Avoid awarding the same skill to more than one player in a single session.
+
 There is no limit to the number of skills a player may have.
 
 Some example skill progressions:
