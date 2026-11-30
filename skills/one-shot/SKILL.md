@@ -262,15 +262,18 @@ result without meaning to. Every opposition roll must be a real roll.
 1. **Fix the opposition first.** Decide what opposes the action and how many
    dice it rolls *before* the player reports their result, and name it in the
    roll prompt. Do not change the dice count after seeing the player's total.
-2. **Roll with a tool.** If you have a shell or code execution tool, use it for
+2. **Roll with a tool.** If you have a shell or code execution tool (a terminal,
+   or a sandbox such as ChatGPT's Code Interpreter / data analysis), use it for
    every opposition roll, for example:
    * `shuf -i 1-6 -n 3 -r` (three d6), or
    * `python3 -c "import random as r; print(r.choices(range(1, 7), k=3))"`
      (three d6).
 
    Roll at the same time you prompt the player, so the result is fixed before
-   their total is known. Keep the result to yourself until the player reports
-   their roll, then report the dice exactly as the tool returned them.
+   their total is known. Don't announce the result until the player reports
+   their roll, then report the dice exactly as the tool returned them. If your
+   platform shows tool output to the players, that's fine: the roll is still
+   fixed before they report.
 3. **No tool? Have a player roll it.** If you cannot run code, ask a player to
    roll the opposition dice along with their own, and use their numbers exactly
    as given.
@@ -738,55 +741,80 @@ pace, speed up, or slow down. Adjust the remaining pacing to their answer.
 # Session Records
 
 Long sessions may be summarized partway through, and anything that exists only
-in your head can drift or be lost. Keep two files in the
-`${CLAUDE_SKILL_DIR}/sessions/` directory: hidden GM notes and a public session
-log. Both share a base name built from the date (from `date`, if you have a
-shell) and a short slug of the adventure title:
+in your head can drift or be lost. Keep two files in a `sessions/` directory
+next to this skill file (in Claude Code, `${CLAUDE_SKILL_DIR}/sessions/`):
+hidden GM notes and a public session log. Both share a base name built from the
+date (from `date`, if you have a shell) and a short slug of the adventure title:
 
-* GM notes: `${CLAUDE_SKILL_DIR}/sessions/YYYY-MM-DD-<slug>.gm-notes.md`
-* Session log: `${CLAUDE_SKILL_DIR}/sessions/YYYY-MM-DD-<slug>.md`
+* GM notes: `sessions/YYYY-MM-DD-<slug>.gm-notes.md`
+* Session log: `sessions/YYYY-MM-DD-<slug>.md`
 
-If you cannot write files, keep the same information in mind, and restate the
-essentials of the GM notes to yourself in your private reasoning at each scene
-change.
+If you cannot write files at all, see No file system below.
 
 ### Writing session files through a subagent
 
-The interface shows the players a preview or diff of every file you create or
-edit, any permission prompt shows the full content, and shell commands such as
-heredocs or `cat` appear on screen as typed. For the GM notes this would spoil
-secrets; for the session log it clutters play with diffs. Never write or edit
-either file directly in the main conversation. Instead:
+Coding-agent interfaces (Claude Code, Codex, and similar) usually show the
+players a preview or diff of every file you create or edit, any permission
+prompt shows the full content, and shell commands such as heredocs or `cat`
+appear on screen as typed. For the GM notes this would spoil secrets; for the
+session log it clutters play with diffs. Never write or edit either file
+directly in the main conversation. Instead:
 
-* **Writing:** hand every create or update of the GM notes or the session log
-  to a subagent (for example, the Agent tool; a small, fast model is fine). Put
-  the content or the requested change in the subagent's prompt, and tell it to
-  apply the change to the file and reply only "done", without quoting the
-  content back. Give the call a short, spoiler-free description such as "Update
-  GM notes" or "Update session log", because the description is shown on
-  screen. The subagent's own edits stay out of the main view. When both files
-  need updating at the same moment, one subagent call may handle both.
-* **Permission prompts:** if a permission prompt shows up for the subagent's
-  write, it exposes the content. During Preparation, before the first notes
-  write, tell the players this, and suggest they pre-approve writes to
-  `${CLAUDE_SKILL_DIR}/sessions/` (for example,
-  `Write(${CLAUDE_SKILL_DIR}/sessions/**)` and
-  `Edit(${CLAUDE_SKILL_DIR}/sessions/**)` in the `allow` list of
-  `.claude/settings.json`), or have a player who doesn't mind spoilers approve
-  the prompts.
-* **No subagents:** if you cannot use subagents, write the session log
-  directly, and warn the players that note writes will be visible and ask them
-  to look away from tool output.
+* **Writing:** if your platform can delegate work to a subagent whose edits
+  aren't shown in the main view (for example, Claude Code's Agent tool; a
+  small, fast model is fine), hand every create or update of the GM notes or
+  the session log to one. Put the content or the requested change in the
+  subagent's prompt, and tell it to apply the change to the file and reply only
+  "done", without quoting the content back. Give the call a short, spoiler-free
+  description such as "Update GM notes" or "Update session log", because the
+  description is shown on screen. When both files need updating at the same
+  moment, one subagent call may handle both.
+* **Permission prompts:** if a permission prompt shows up for a write, it
+  exposes the content. During Preparation, before the first notes write, check
+  whether writes to the `sessions/` directory are already pre-approved. In
+  Claude Code, look for `Write(${CLAUDE_SKILL_DIR}/sessions/**)` and
+  `Edit(${CLAUDE_SKILL_DIR}/sessions/**)` (or broader rules covering that
+  directory) in the `allow` lists of `~/.claude/settings.json`,
+  `.claude/settings.json`, and `.claude/settings.local.json`. If they are
+  already allowed, say nothing about it. Otherwise, tell the players about
+  the risk and suggest they add those two rules to the `allow` list of
+  `.claude/settings.json`. On other platforms, if you can't tell whether the
+  directory is auto-approved, suggest that platform's equivalent setting. Or
+  have a player who doesn't mind spoilers approve the prompts.
+* **No subagents:** if you cannot delegate writes, write the session log
+  directly. For the GM notes, either write them directly and warn the players
+  that note writes will be visible (ask them to look away from tool output), or
+  keep the GM notes in your private reasoning instead, as described in No file
+  system. Offer the players that choice during Preparation.
 
 ### Keeping the GM notes hidden
 
 Never edit or print the GM notes file directly in the main conversation.
 
-* **Reading:** use the file-reading tool (for example, Read), which shows the
-  players only a line count. Never `cat`, `grep`, or otherwise print the file
-  through the shell, because command output can appear on screen.
+* **Reading:** use a file-reading tool whose output isn't shown to the players
+  (in Claude Code, the Read tool, which shows only a line count). Never `cat`,
+  `grep`, or otherwise print the file through the shell, because command output
+  can appear on screen. If every way you have to read the file shows its
+  contents, rely on your private reasoning instead.
 * **Talking about it:** say only that the notes were created or updated, never
   what changed.
+
+### No file system (chat-only platforms)
+
+In a plain chat interface, for example a ChatGPT Custom GPT, you may have no
+persistent files, or only a code sandbox (such as Code Interpreter) that shows
+the players the code it runs. In that case:
+
+* **GM notes:** don't write them anywhere the players can see. Keep the same
+  information in your private reasoning, and restate the essentials (the
+  Truth, NPC secrets, upcoming beats, Current State, pacing) to yourself at
+  each scene change so they survive a long conversation.
+* **Session log:** keep it in the chat. At the end of each scene, and whenever
+  the players ask, output the current log as one markdown block using the
+  Session Log template below. If you have a sandbox that can create
+  downloadable files, also offer it as a `.md` download, so the players can
+  save it for a sequel.
+* **Sequels:** the players paste or upload a previous session log to continue.
 
 ## GM Notes (hidden)
 
@@ -805,8 +833,10 @@ It holds:
 Re-read this file whenever you are unsure of a hidden detail, and always after
 the conversation has been summarized. Treat it as the source of truth. When play
 changes the hidden situation (an NPC dies, a plan changes, the players force a
-new direction), update the file rather than letting it go stale. Always write it
-through a subagent and read it as described in Keeping the GM notes hidden.
+new direction), update the file rather than letting it go stale. Write and read
+it only as described in Writing session files through a subagent and Keeping
+the GM notes hidden. (On a chat-only platform, these notes live in your private
+reasoning instead; see No file system.)
 
 ## Session Log (public)
 
@@ -814,8 +844,8 @@ Create the log when play begins, and update it at every scene change and
 whenever a skill is gained or the character sheets otherwise change. Do not wait
 until the end. It contains only what the players have seen. Never write hidden
 information here until it has been revealed in play. Write every create or
-update through a subagent, as described in Writing session files through a
-subagent.
+update as described in Writing session files through a subagent (or, on a
+chat-only platform, output it in the chat as described in No file system).
 
 Use this template:
 
@@ -875,7 +905,8 @@ A satisfying ending should explain:
 Provide an epilogue. Then finish the session log: fill in The Truth (as
 revealed), Resolution & Epilogue, Final Character Sheets, Unresolved Threads,
 and Sequel Hooks, so the log can seed a sequel. Tell the players they may now
-open the GM notes file.
+open the GM notes file (on a chat-only platform, offer to share the hidden notes
+instead, and output the final log as described in No file system).
 
 ---
 

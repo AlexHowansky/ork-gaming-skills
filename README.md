@@ -8,7 +8,7 @@ Provides tools to extract and convert role playing game system rules to a small 
 
 - Python 3.6 or later (standard library only)
 - Network access to github.com
-- Claude Code, to use the skill
+- Claude Code, to use the skills (the `one-shot` skill also works with Codex CLI and ChatGPT; see [Using it with ChatGPT](#using-it-with-chatgpt))
 
 ## Includes
 
@@ -95,12 +95,25 @@ The `one-shot` skill has Claude act as Game Master for a short one-shot adventur
 
 The story is hidden and discovered through play: Claude plans a secret truth, NPCs with wants, fears and secrets, and clues, and paces the adventure to the requested length (by the real clock when it has a shell, otherwise by roll count). It rolls its own opposition dice with a tool before the player reports a total, so it can't fudge them. Several players can share one session by writing `Name: I do X` (`OOC:` for out-of-character talk).
 
-Each session keeps two files in a `sessions/` directory under the current working directory, named from the date and a slug of the adventure title:
+Each session keeps two files in a `sessions/` directory inside the skill directory (`skills/one-shot/sessions/`), named from the date and a slug of the adventure title:
 
-- `YYYY-MM-DD-<slug>.gm-notes.md`: hidden GM notes (the truth, NPC secrets, planned beats, pacing, current state). Claude writes this file through a subagent so its contents don't appear on screen. Don't open it until the session ends. To avoid permission prompts that would show the notes, allow `Write(sessions/**)` and `Edit(sessions/**)` in `.claude/settings.json` before playing.
+- `YYYY-MM-DD-<slug>.gm-notes.md`: hidden GM notes (the truth, NPC secrets, planned beats, pacing, current state). Claude writes this file through a subagent so its contents don't appear on screen. Don't open it until the session ends. To avoid permission prompts that would show the notes, allow `Write` and `Edit` on the skill's `sessions/` directory in `.claude/settings.json` before playing (Claude suggests the exact rules when a session starts).
 - `YYYY-MM-DD-<slug>.md`: the public session log, with the play-by-play, roll log, skill advancement, NPCs, final character sheets and sequel hooks.
 
 To play a sequel, give Claude a previous session log and it imports the characters and their skills.
+
+#### Using it with ChatGPT
+
+The same `SKILL.md` works outside Claude Code:
+
+- **Codex CLI:** Codex reads the same skill format. Link the skill into Codex's user skills directory and start a new Codex session:
+
+  ```sh
+  mkdir -p ~/.agents/skills && ln -sfn "$PWD/skills/one-shot" ~/.agents/skills/one-shot
+  ```
+
+  If Codex can't hand file writes to a subagent that hides them, the skill offers two options: show GM note writes on screen (players look away), or keep the notes in the model's own reasoning.
+- **ChatGPT (Custom GPT):** follow [`skills/one-shot/chatgpt-gpt-instructions.md`](skills/one-shot/chatgpt-gpt-instructions.md). It covers uploading `SKILL.md` as a Knowledge file and pasting the GPT instructions. There are no session files: the GM keeps its secrets in its own reasoning, and the session log appears in the chat (and as a download) at each scene change.
 
 ## Install the skills
 
