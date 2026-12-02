@@ -1,5 +1,5 @@
 ---
-name: roll-for-shoes-one-shot
+name: one-shot
 description: >-
   Run a one-shot role-playing game using the Roll For Shoes system. Use when
   the user wants to play a tabletop RPG, run a one-shot, have Claude act as
@@ -41,9 +41,11 @@ characters.
 Prompt the user for the number of participating player characters. For each, ask
 for a name and short description. Work this information into the story.
 
-Optionally, ask whether there is any content the players want to avoid entirely
-(lines) or keep off-screen and only imply (veils). Respect these for the whole
-session.
+Ask whether there is any content the players want to avoid entirely (lines) or
+keep off-screen and only imply (veils). Respect these for the whole session.
+
+Ask if the players will be rolling their own dice and telling you the results,
+or if you should roll for them.
 
 ## Continuing From a Previous Session
 
@@ -367,8 +369,9 @@ the same level 3 parent, based on the action they just attempted.
 The new skill must be specific to the action performed (not specific to the
 skill used), one level higher than the skill used, and of a narrower scope.
 
-The level 2 skill should be very generic. The level 3 skill should be focused on
-one thing. The level 4 skill should be nonsensically specific.
+The level 2 skill should be fairly generic. The level 3 skill should be focused
+on one thing or a small group of things. The level 4 skill should be
+nonsensically specific.
 
 Avoid awarding the same skill to more than one player in a single session.
 

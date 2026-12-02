@@ -11,8 +11,8 @@
  *   bun src/bot.ts --preview QUERY --dnd    the same, for /dnd
  *   bun src/bot.ts --verbose        log every interaction and gateway event to the console
  *
- * /hero, /cypher and /dnd are only offered when their data has been extracted (./extract_hero.py,
- * ./extract_cypher.py, ./extract_dnd5e.py).
+ * /hero, /cypher and /dnd are only offered when their data has been extracted
+ * (skills/<skill>/scripts/extract.py).
  */
 import {
   ActionRowBuilder,

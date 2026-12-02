@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Look up PF2e/SF2e records.
 
-  pf.py NAME [NAME...]        records whose name matches (exact, then prefix, then substring)
-  pf.py -s REGEX              list names of records whose text matches (full-text search)
+  search.py NAME [NAME...]        records whose name matches (exact, then prefix, then substring)
+  search.py -s REGEX              list names of records whose text matches (full-text search)
 options: -g pf2e|sf2e  -f FILE (e.g. creatures, spells)  -n MAX (default 5 records / 60 search hits)  -r (raw one-line output)
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -16,6 +17,8 @@ OPT_IN = {"creature-lore"}  # only searched when named with -f
 
 
 def files(game, fname):
+    if not DATA.is_dir():
+        return
     for gd in sorted(DATA.iterdir()):
         if not gd.is_dir() or (game and gd.name != game):
             continue
@@ -23,6 +26,13 @@ def files(game, fname):
             if f.stem == "index" or (fname and f.stem != fname) or (not fname and f.stem in OPT_IN):
                 continue
             yield gd.name, f
+
+
+def require_data(game):
+    """Exit with an error if no data is installed (for the selected game)."""
+    if not any(files(game, None)):
+        what = f" for {game}" if game else ""
+        sys.exit(f"error: no data installed{what} in {DATA}; run {Path(__file__).parent / 'extract.py'} to generate it")
 
 
 def records(game=None, fname=None):
@@ -106,6 +116,7 @@ def main():
     ap.add_argument("-n", type=int)
     ap.add_argument("-r", action="store_true")
     a = ap.parse_args()
+    require_data(a.g)
     if a.s:
         search(" ".join(a.terms), a)
     else:

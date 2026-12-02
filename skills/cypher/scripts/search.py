@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 """Look up Cypher System SRD records extracted from the cyphersystem-compendium module.
 
-  cypher.py NAME [NAME...]    records whose name matches (exact or last ' > ' part, then prefix, then substring)
-  cypher.py -s REGEX          list names of records whose text matches (full-text search)
+  search.py NAME [NAME...]    records whose name matches (exact or last ' > ' part, then prefix, then substring)
+  search.py -s REGEX          list names of records whose text matches (full-text search)
 options: -f FILE (e.g. abilities, rules, creatures)  --genre GENRE (e.g. fantasy, sci-fi)
          -n MAX (default 5 records / 60 search hits)  -r (raw one-line output)
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+def require_data():
+    """Exit with an error if no data is installed."""
+    if not any(f.stem != "index" for f in DATA.glob("*.txt")):
+        sys.exit(f"error: no data installed in {DATA}; run {Path(__file__).parent / 'extract.py'} to generate it")
 
 
 def records(fname=None, genre=None):
@@ -95,6 +102,7 @@ def main():
     ap.add_argument("-n", type=int)
     ap.add_argument("-r", action="store_true")
     a = ap.parse_args()
+    require_data()
     if a.s:
         search(" ".join(a.terms), a)
     else:

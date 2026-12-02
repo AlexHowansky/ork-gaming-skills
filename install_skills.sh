@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Link skills into ~/.claude/skills. Generate their data first: ./extract_pf2e.py for
-# pf2e, ./extract_hero.py for hero, ./extract_cypher.py for cypher, ./extract_dnd5e.py for dnd5e.
+# Link skills into ~/.claude/skills. Generate their data first with skills/<skill>/scripts/extract.py
+# (pf2e, hero, cypher, dnd5e).
 # one-shot needs no data.
 # Usage: ./install_skills.sh [SKILL...]   (default: pf2e hero cypher dnd5e one-shot)
 set -euo pipefail
@@ -14,11 +14,11 @@ for s in "${skills[@]}"; do
         exit 1
     fi
     case $s in
-        pf2e | hero | cypher | dnd5e) extractor=extract_$s.py ;;
+        pf2e | hero | cypher | dnd5e) extractor=extract.py ;;
         *) extractor= ;;
     esac
     if [[ -n $extractor && ! -f skills/$s/data/VERSION ]]; then
-        echo "warning: no data in skills/$s/data yet; run ./$extractor" >&2
+        echo "warning: no data in skills/$s/data yet; run skills/$s/scripts/$extractor" >&2
     fi
     ln -sfn "$PWD/skills/$s" ~/.claude/skills/$s
     echo "linked ~/.claude/skills/$s -> $PWD/skills/$s"

@@ -3,12 +3,12 @@
 
 Reads the rules directory written by `ork-hero-extract-rules` (from the
 ork-hero-export-renderer package: manifest.json plus one JSON file per HERO
-Designer template) and writes skills/hero/data/{5e,6e}/<category>.txt, one record
+Designer template) and writes the skill's data/{5e,6e}/<category>.txt, one record
 per line.
 
-  ./extract_hero.py [--rules DIR] [--out DIR]
+  skills/hero/scripts/extract.py [--rules DIR] [--out DIR]
 
-The rules directory defaults to $ORK_HERO_RULES, then ../ork-hero-export-renderer/rules,
+The rules directory defaults to $ORK_HERO_RULES, then ork-hero-export-renderer/rules next to this repo,
 then ./rules. The data is Hero Games' copyrighted material: don't commit or share it.
 """
 import argparse
@@ -20,6 +20,7 @@ from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]  # skills/hero/scripts -> repo root
 
 SECTIONS = [
     # section, output file, record kind
@@ -282,9 +283,9 @@ def override(base, over):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rules", help="rules directory written by ork-hero-extract-rules")
-    ap.add_argument("--out", default=str(HERE / "skills" / "hero" / "data"), help="output directory")
+    ap.add_argument("--out", default=str(HERE.parent / "data"), help="output directory")
     a = ap.parse_args()
-    cands = [a.rules] if a.rules else [os.environ.get("ORK_HERO_RULES"), str(HERE.parent / "ork-hero-export-renderer" / "rules"), "rules"]
+    cands = [a.rules] if a.rules else [os.environ.get("ORK_HERO_RULES"), str(REPO.parent / "ork-hero-export-renderer" / "rules"), "rules"]
     rules = next((Path(c) for c in cands if c and (Path(c) / "manifest.json").is_file()), None)
     if rules is None:
         sys.exit("no rules directory found (looked for manifest.json in: " + ", ".join(c for c in cands if c) +

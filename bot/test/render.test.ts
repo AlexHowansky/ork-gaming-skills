@@ -1,6 +1,6 @@
 // Tests for the data store and rendering.
-// Needs extracted data (./extract_pf2e.py); the HERO, Cypher and D&D tests also need ./extract_hero.py,
-// ./extract_cypher.py and ./extract_dnd5e.py and are skipped without them.
+// Needs extracted data (skills/pf2e/scripts/extract.py); the HERO, Cypher and D&D tests also need
+// the hero, cypher and dnd5e extractors (skills/<skill>/scripts/extract.py) and are skipped without them.
 import { beforeAll, describe, expect, test } from "bun:test";
 import * as render from "../src/render";
 import { encode, nameOf, SEP, Store, type Rec } from "../src/store";

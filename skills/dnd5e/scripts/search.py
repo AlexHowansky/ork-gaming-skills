@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Look up D&D 5e SRD records (2024 SRD 5.2 and 2014 SRD 5.1) extracted from the foundryvtt/dnd5e system.
 
-  dnd5e.py NAME [NAME...]     records whose name matches (exact or last ' > ' part, then prefix, then substring)
-  dnd5e.py -s REGEX           list names of records whose text matches (full-text search)
+  search.py NAME [NAME...]     records whose name matches (exact or last ' > ' part, then prefix, then substring)
+  search.py -s REGEX           list names of records whose text matches (full-text search)
 options: -e 2024|2014  -f FILE (e.g. spells, monsters, rules)  -n MAX (default 5 records / 60 search hits)
          -r (raw one-line output)
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -24,6 +25,13 @@ def files(edition, fname):
             if f.stem == "index" or (fname and f.stem != fname) or (not fname and f.stem in OPT_IN):
                 continue
             yield ed, f
+
+
+def require_data(edition):
+    """Exit with an error if no data is installed (for the selected edition)."""
+    if not any(files(edition, None)):
+        what = f" for {edition}" if edition else ""
+        sys.exit(f"error: no data installed{what} in {DATA}; run {Path(__file__).parent / 'extract.py'} to generate it")
 
 
 def records(edition=None, fname=None):
@@ -105,6 +113,7 @@ def main():
     ap.add_argument("-n", type=int)
     ap.add_argument("-r", action="store_true")
     a = ap.parse_args()
+    require_data(a.e)
     if a.s:
         search(" ".join(a.terms), a)
     else:

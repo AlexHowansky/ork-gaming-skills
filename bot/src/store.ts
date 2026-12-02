@@ -1,7 +1,7 @@
 /**
  * In-memory copy of the extracted data, shared by all bot commands.
  *
- * A port of skills/pf2e/scripts/pf.py and skills/hero/scripts/hero.py (load/rank/grep). Records
+ * A port of skills/pf2e/scripts/search.py and skills/hero/scripts/search.py (load/rank/grep). Records
  * are [game, file stem, line] tuples. Store.load() holds PF2e and SF2e for /sf, and its
  * only("pf", ["pf2e"]) the PF2e part for /pf; Store.loadHero() holds HERO System 6e and 5e for
  * /hero; Store.loadCypher() holds the Cypher System SRD for /cypher (game "cypher");
@@ -15,8 +15,8 @@ export type Rec = readonly [game: string, stem: string, line: string];
 export type Hit = { rec: Rec; start: number; end: number };
 
 export const GAMES = ["pf2e", "sf2e"] as const;
-export const HERO_GAMES = ["6e", "5e"] as const; // 6e first, like hero.py
-export const DND_GAMES = ["dnd2024", "dnd2014"] as const; // 2024 first, like dnd5e.py
+export const HERO_GAMES = ["6e", "5e"] as const; // 6e first, like hero's search.py
+export const DND_GAMES = ["dnd2024", "dnd2014"] as const; // 2024 first, like dnd5e's search.py
 const OPT_IN = new Set(["creature-lore", "monster-lore"]); // only loaded when asked for by name
 const LORE_STEMS = new Set(["creatures", "monsters"]); // files whose records can have lore
 // Full-text search order: rules text and player-facing options before stat blocks,
@@ -107,8 +107,8 @@ export function rankHero(recs: readonly Rec[], name: string): Rec[] {
 
 /**
  * Like rank(), but the last part of a 'Journal > Page' name also counts as an exact match,
- * so 'Warrior' finds 'Type > Warrior' (like cypher.py) and 'Grappled' 'Rules Glossary > Grappled'
- * (like dnd5e.py).
+ * so 'Warrior' finds 'Type > Warrior' (like cypher's search.py) and 'Grappled' 'Rules Glossary > Grappled'
+ * (like dnd5e's search.py).
  */
 export function rankPage(recs: readonly Rec[], name: string): Rec[] {
   const q = name.toLowerCase();

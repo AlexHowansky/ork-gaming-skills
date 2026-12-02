@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Look up HERO System (5e/6e) records from HERO Designer's rules data.
 
-  hero.py NAME [NAME...]      records whose name matches (exact name or id, then prefix, then substring)
-  hero.py -s REGEX            list names of records whose text matches (full-text search)
+  search.py NAME [NAME...]      records whose name matches (exact name or id, then prefix, then substring)
+  search.py -s REGEX            list names of records whose text matches (full-text search)
 options: -g 5e|6e  -f FILE (e.g. powers, modifiers)  -t SYSTEM (e.g. Main6E, Vehicle6E)
          -n MAX (default 5 records / 60 search hits)  -r (raw one-line output)
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 def files(game, fname):
+    if not DATA.is_dir():
+        return
     for gd in sorted(DATA.iterdir(), reverse=True):  # 6e before 5e
         if not gd.is_dir() or (game and gd.name != game):
             continue
@@ -21,6 +24,13 @@ def files(game, fname):
             if f.stem == "index" or (fname and f.stem != fname):
                 continue
             yield gd.name, f
+
+
+def require_data(game):
+    """Exit with an error if no data is installed (for the selected game)."""
+    if not any(files(game, None)):
+        what = f" for {game}" if game else ""
+        sys.exit(f"error: no data installed{what} in {DATA}; run {Path(__file__).parent / 'extract.py'} to generate it")
 
 
 def records(game=None, fname=None, system=None):
@@ -104,6 +114,7 @@ def main():
     ap.add_argument("-n", type=int)
     ap.add_argument("-r", action="store_true")
     a = ap.parse_args()
+    require_data(a.g)
     if a.s:
         search(" ".join(a.terms), a)
     else:

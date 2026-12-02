@@ -27,21 +27,21 @@ Extracts the Pathfinder 2e and Starfinder 2e compendium data published by the [F
 The data comes from the `json-assets.zip` file attached to each upstream release. There are separate releases for each game, tagged `pf2e-X.Y.Z` and `sf2e-X.Y.Z`. Together the two zips are about 40 MB. The extracted data is about 42 MB of plain text, one record per line, covering spells, feats, actions, conditions, traits, items, classes, ancestries, deities, creatures, hazards, rules journals, and more.
 
 ```sh
-./extract_pf2e.py                               # extract rules from the latest pf2e and sf2e releases
-./extract_pf2e.py --pf2e 8.5.0 --sf2e 1.5.0     # pin specific releases
+skills/pf2e/scripts/extract.py                             # extract rules from the latest pf2e and sf2e releases
+skills/pf2e/scripts/extract.py --pf2e 8.5.0 --sf2e 1.5.0   # pin specific releases
 ```
 
-`extract_pf2e.py` finds the latest release tags if none were given. It downloads each `json-assets.zip` into memory (nothing is written to disk) and writes `skills/pf2e/data/` next to the script, wherever you run it from. Pass `--out DIR` to write somewhere else.
+`extract.py` finds the latest release tags if none were given. It downloads each `json-assets.zip` into memory (nothing is written to disk) and writes the skill's `data/` folder (`skills/pf2e/data/`), wherever you run it from. Pass `--out DIR` to write somewhere else.
 
 #### Updating
 
-Run `./extract_pf2e.py --check` to compare the installed data with the latest releases. It prints the installed and latest tag for each game, and exits with status 1 if either is out of date (or no data is installed), so it works in scripts:
+Run `skills/pf2e/scripts/extract.py --check` to compare the installed data with the latest releases. It prints the installed and latest tag for each game, and exits with status 1 if either is out of date (or no data is installed), so it works in scripts:
 
 ```sh
-./extract_pf2e.py --check || ./extract_pf2e.py
+skills/pf2e/scripts/extract.py --check || skills/pf2e/scripts/extract.py
 ```
 
-Run `./extract_pf2e.py` again to pick up the newest releases. Because the skill is a symlink, the new data takes effect right away without reinstalling. `data/VERSION` records the release tags and asset URLs the data came from.
+Run `skills/pf2e/scripts/extract.py` again to pick up the newest releases. Because the skill is a symlink, the new data takes effect right away without reinstalling. `data/VERSION` records the release tags and asset URLs the data came from.
 
 
 ### HERO System
@@ -53,22 +53,22 @@ The `hero` skill provides information for Powers, Advantages, Limitations, Skill
 The rules must first be extracted to JSON via the `ork-hero-extract-rules` tool from [AlexHowansky/ork-hero-export-renderer](https://github.com/AlexHowansky/ork-hero-export-renderer) and then converted to the compact format:
 
 ```sh
-npx ork-hero-extract-rules /path/to/HD6.jar   # from ork-hero-export-renderer; writes ./rules
-./extract_hero.py --rules ./rules             # writes skills/hero/data/
+npx ork-hero-extract-rules /path/to/HD6.jar      # from ork-hero-export-renderer; writes ./rules
+skills/hero/scripts/extract.py --rules ./rules   # writes skills/hero/data/
 ```
 
-Without `--rules`, `extract_hero.py` uses `$ORK_HERO_RULES`, then `../ork-hero-export-renderer/rules`, then `./rules`. Re-run both steps after installing a new HERO Designer build.
+Without `--rules`, `extract.py` uses `$ORK_HERO_RULES`, then `ork-hero-export-renderer/rules` in the folder that contains this repo, then `./rules`. Re-run both steps after installing a new HERO Designer build.
 
 ### Cypher System
 
 Extracts the Cypher System Reference Document from the [Cypher SRD Compendium](https://github.com/mrkwnzl/cyphersystem-compendium) Foundry VTT module and turns it into the same compact format. It also provides a skill (`cypher`) so the AI looks up rules there instead of answering from memory.
 
-The data comes from the `release.zip` file attached to each upstream release (about 44 MB, mostly token images). The module stores its compendiums as LevelDB databases. `extract_cypher.py` reads them with its own small reader, so it still needs only the standard library. The extracted data is about 3 MB of plain text: abilities, skills and inabilities, cyphers, artifacts, equipment, weapons, armor, creatures and NPCs, vehicles and starships, power shifts, roll tables, and the full SRD text (including the genre rulebooks), one record per line. The SRD's types, flavors, descriptors and foci can be looked up by name.
+The data comes from the `release.zip` file attached to each upstream release (about 44 MB, mostly token images). The module stores its compendiums as LevelDB databases. `extract.py` reads them with its own small reader, so it still needs only the standard library. The extracted data is about 3 MB of plain text: abilities, skills and inabilities, cyphers, artifacts, equipment, weapons, armor, creatures and NPCs, vehicles and starships, power shifts, roll tables, and the full SRD text (including the genre rulebooks), one record per line. The SRD's types, flavors, descriptors and foci can be looked up by name.
 
 ```sh
-./extract_cypher.py                  # extract from the latest release
-./extract_cypher.py --tag 3.12.1     # pin a specific release
-./extract_cypher.py --check || ./extract_cypher.py   # update only when a newer release exists
+skills/cypher/scripts/extract.py                # extract from the latest release
+skills/cypher/scripts/extract.py --tag 3.12.1   # pin a specific release
+skills/cypher/scripts/extract.py --check || skills/cypher/scripts/extract.py   # update only when a newer release exists
 ```
 
 It downloads `release.zip` into memory (nothing is written to disk) and writes `skills/cypher/data/` next to the script. Pass `--out DIR` to write somewhere else. `data/VERSION` records the release tag and asset URL. The content is Cypher System material owned by Monte Cook Games, used under the Cypher System Open License.
@@ -77,14 +77,14 @@ It downloads `release.zip` into memory (nothing is written to disk) and writes `
 
 Extracts the D&D 5e System Reference Documents from the [Foundry VTT dnd5e system](https://github.com/foundryvtt/dnd5e) and turns them into the same compact format. Both rule sets are included: the 2024 rules (SRD 5.2) and the 2014 rules (SRD 5.1). It also provides a skill (`dnd5e`) so the AI looks up rules there instead of answering from memory.
 
-The data comes from the `dnd5e-release-X.Y.Z.zip` file attached to each upstream release. The zip is about 110 MB, but almost all of that is token art. `extract_dnd5e.py` reads the zip's directory and fetches only the compendium packs (about 11 MB) with HTTP range requests. The packs are LevelDB databases, read with the same small reader as the Cypher extractor. The extracted data is about 4 MB of plain text, split into `2024/` and `2014/`: spells and spell lists, classes, subclasses and class features, species, backgrounds, feats, equipment and magic items, monsters, monster features, vehicles, monster lore, the rules and glossary, and roll tables, one record per line.
+The data comes from the `dnd5e-release-X.Y.Z.zip` file attached to each upstream release. The zip is about 110 MB, but almost all of that is token art. `extract.py` reads the zip's directory and fetches only the compendium packs (about 11 MB) with HTTP range requests. The packs are LevelDB databases, read with the same small reader as the Cypher extractor. The extracted data is about 4 MB of plain text, split into `2024/` and `2014/`: spells and spell lists, classes, subclasses and class features, species, backgrounds, feats, equipment and magic items, monsters, monster features, vehicles, monster lore, the rules and glossary, and roll tables, one record per line.
 
 The system writes much of its text with Foundry roll enrichers (`[[/attack]]`, `[[/damage average]]`, `[[lookup @save.dc.value]]`, ...) that are only filled in when Foundry renders a page. The extractor fills them in the same way, deriving each monster's ability modifiers, proficiency bonus, AC, attack bonuses, damage averages and save DCs from its stat block. Foundry implementation notes are dropped. The Free Rules material bundled with the system is included: the 2024 basic rules chapters and the species, class, background and monster appendices. That material isn't covered by the SRD's CC-BY license, so, like the HERO data, the generated data stays local and isn't committed.
 
 ```sh
-./extract_dnd5e.py                   # extract from the latest release
-./extract_dnd5e.py --tag 6.0.5       # pin a specific release (release-6.0.5)
-./extract_dnd5e.py --check || ./extract_dnd5e.py   # update only when a newer release exists
+skills/dnd5e/scripts/extract.py               # extract from the latest release
+skills/dnd5e/scripts/extract.py --tag 6.0.5   # pin a specific release (release-6.0.5)
+skills/dnd5e/scripts/extract.py --check || skills/dnd5e/scripts/extract.py   # update only when a newer release exists
 ```
 
 Nothing is written to disk except the output in `skills/dnd5e/data/` next to the script. Pass `--out DIR` to write somewhere else. `data/VERSION` records the release tag and asset URL. The SRD 5.1 and SRD 5.2 are © Wizards of the Coast LLC, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -139,7 +139,7 @@ The rules skills run their Python lookup script through the tool's shell or code
 ## Querying the data by hand
 
 ```sh
-S=skills/pf2e/scripts/pf.py
+S=skills/pf2e/scripts/search.py
 $S "Fireball"                        # full record, one field per line
 $S "Red Dragon (Young)" -g pf2e      # limit to one game
 $S "Goblin Warrior" -f creature-lore # creature background (opt-in file)
@@ -147,7 +147,7 @@ $S -s 'flank' -f rules               # full-text regex search, lists matches
 ```
 
 ```sh
-H=skills/hero/scripts/hero.py
+H=skills/hero/scripts/search.py
 $H "Blast"                           # full record, 6e first
 $H ENERGYBLAST -g 5e                 # by HERO Designer id, which is the same in both editions
 $H "Flight" -t Vehicle6E             # one template's version
@@ -155,7 +155,7 @@ $H -s 'hit location' -f modifiers    # full-text regex search
 ```
 
 ```sh
-C=skills/cypher/scripts/cypher.py
+C=skills/cypher/scripts/search.py
 $C "Bears a Halo of Fire"            # a focus, with its tier abilities
 $C "Onslaught" "Warrior"             # several at once; Warrior finds the type page too
 $C "Blaster" --genre sci-fi          # limit to one genre's items
@@ -163,7 +163,7 @@ $C -s 'GM intrusion' -f rules        # full-text regex search
 ```
 
 ```sh
-D=skills/dnd5e/scripts/dnd5e.py
+D=skills/dnd5e/scripts/search.py
 $D "Fireball"                        # both editions, 2024 first
 $D "Adult Red Dragon" -e 2014        # limit to one edition
 $D "Grappled"                        # finds "Rules Glossary > Grappled"
@@ -184,7 +184,7 @@ Setup:
 3. Invite it with `https://discord.com/oauth2/authorize?client_id=<APPLICATION_ID>&scope=bot+applications.commands&permissions=19456` (View Channels, Send Messages, Embed Links).
 4. Register the slash commands with `--sync` (below) once, and again whenever the command definitions change or you add or remove the HERO, Cypher or D&D data. Global commands can take a while to appear. Set `GUILD_ID` in the env file to sync to a single server instantly while testing.
 
-The bot loads all data into memory at startup, so restart the service after `./extract_pf2e.py`, `./extract_hero.py`, `./extract_cypher.py` or `./extract_dnd5e.py` updates the data.
+The bot loads all data into memory at startup, so restart the service after `skills/pf2e/scripts/extract.py`, `skills/hero/scripts/extract.py`, `skills/cypher/scripts/extract.py` or `skills/dnd5e/scripts/extract.py` updates the data.
 
 ### Bun
 
@@ -214,32 +214,32 @@ Service: edit the paths and user in `bot/gaming-skills.service`, copy it to `/et
 ## Layout
 
 ```
-extract_pf2e.py               # release json-assets.zip -> compact text
-extract_hero.py               # HERO Designer rules JSON -> compact text
-extract_cypher.py             # cyphersystem-compendium release.zip (LevelDB packs) -> compact text
-extract_dnd5e.py              # dnd5e system release zip (LevelDB packs, range-fetched) -> compact text
 install_skills.sh             # link skills into ~/.claude/skills
 skills/pf2e/
   SKILL.md                    # when the AI uses the skill; record format legend
-  scripts/pf.py               # lookup / search tool
+  scripts/search.py           # lookup / search tool
+  scripts/extract.py          # release json-assets.zip -> data/
   data/                       # generated, not committed (see .gitignore)
     VERSION  sources.txt      # release tags; source-code abbreviations
     pf2e/*.txt  sf2e/*.txt    # one file per category, plus index.txt
 skills/hero/
   SKILL.md                    # when the AI uses the skill; record format legend
-  scripts/hero.py             # lookup / search tool
+  scripts/search.py           # lookup / search tool
+  scripts/extract.py          # HERO Designer rules JSON -> data/
   data/                       # generated, not committed (Hero Games' copyright)
     VERSION                   # HERO Designer build the data came from
     5e/*.txt  6e/*.txt        # one file per category, plus index.txt
 skills/cypher/
   SKILL.md                    # when the AI uses the skill; record format legend
-  scripts/cypher.py           # lookup / search tool
+  scripts/search.py           # lookup / search tool
+  scripts/extract.py          # cyphersystem-compendium release.zip (LevelDB packs) -> data/
   data/                       # generated, not committed (see .gitignore)
     VERSION                   # release tag
     *.txt                     # one file per category, plus index.txt
 skills/dnd5e/
   SKILL.md                    # when the AI uses the skill; record format legend
-  scripts/dnd5e.py            # lookup / search tool
+  scripts/search.py           # lookup / search tool
+  scripts/extract.py          # dnd5e system release zip (LevelDB packs, range-fetched) -> data/
   data/                       # generated, not committed (see .gitignore)
     VERSION                   # release tag
     2024/*.txt  2014/*.txt    # one file per category, plus index.txt
@@ -247,7 +247,7 @@ skills/one-shot/
   SKILL.md                    # Roll For Shoes GM instructions; no data or scripts
 bot/
   src/bot.ts                  # Discord bot (discord.js): /pf, /sf, /hero, /cypher and /dnd commands, components
-  src/store.ts                # in-memory data, lookup/search/autocomplete (port of pf.py + hero.py + cypher.py + dnd5e.py)
+  src/store.ts                # in-memory data, lookup/search/autocomplete (port of the skills' search.py scripts)
   src/render.ts               # record -> Discord markdown pages
   test/                       # bun test
   gaming-skills.service       # sample systemd unit
