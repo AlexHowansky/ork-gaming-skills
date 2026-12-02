@@ -10,6 +10,22 @@ Provides tools to extract and convert role playing game system rules to a small 
 - Network access to github.com
 - An AI tool that supports skills (`SKILL.md` folders), such as Claude Code or Codex CLI. The rules skills (`pf2e`, `hero`, `cypher`, `dnd5e`) need a shell or code execution tool with Python 3 to run their lookup scripts. The `one-shot` skill also works in ChatGPT; see [Using it without Claude](#using-it-without-claude).
 
+### Windows
+
+The scripts run on Windows, but the commands in this README are written for a Unix shell. On Windows:
+
+- Run scripts through Python instead of directly, since Windows ignores the `#!` line. A python.org install provides `py` (and `python`), but usually not `python3`:
+
+  ```powershell
+  py skills\pf2e\scripts\extract.py
+  py skills\pf2e\scripts\search.py "Fireball"
+  ```
+
+- `extract.py --check || extract.py` works in PowerShell 7 and Git Bash. In Windows PowerShell 5.1, use `py skills\pf2e\scripts\extract.py --check; if ($LASTEXITCODE) { py skills\pf2e\scripts\extract.py }`.
+- `install_skills.sh` needs Git Bash, and creating symlinks there needs Developer Mode (or an elevated shell) plus `MSYS=winsymlinks:nativestrict`. Without those, link each skill as a directory junction from `cmd`, which needs no special rights: `mklink /J "%USERPROFILE%\.claude\skills\pf2e" "C:\path\to\ork-gaming-skills\skills\pf2e"`.
+
+The scripts read and write UTF-8 with LF line endings on every platform, so data extracted on Windows is the same as data extracted on Linux or macOS.
+
 ## Includes
 
 - [Pathfinder 2e](#pathfinderstarfinder)

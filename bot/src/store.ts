@@ -71,9 +71,9 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 }
 
-/** Lines of a file the way Python iterates them: split on \n, no trailing empty line. */
+/** Lines of a file the way Python iterates them in text mode: split on \n or \r\n, no trailing empty line. */
 function lines(text: string): string[] {
-  const out = text.split("\n");
+  const out = text.split(/\r?\n/);
   if (out.length && out[out.length - 1] === "") out.pop();
   return out;
 }

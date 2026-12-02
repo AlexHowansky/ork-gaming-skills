@@ -25,7 +25,7 @@ def records(fname=None, genre=None):
     for f in sorted(DATA.glob("*.txt")):
         if f.stem == "index" or (fname and f.stem != fname):
             continue
-        with f.open() as fh:
+        with f.open(encoding="utf-8") as fh:
             for line in fh:
                 if genre and f"|genre:{genre}|" not in line:
                     continue
@@ -93,7 +93,15 @@ def search(rx, a):
         print("... (limit reached; narrow with -f/--genre or a tighter regex)")
 
 
+def utf8_stdio():
+    """Print UTF-8 even where the default is a legacy code page (Windows, output piped to a tool)."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("terms", nargs="+")
     ap.add_argument("-s", action="store_true", help="full-text regex search")

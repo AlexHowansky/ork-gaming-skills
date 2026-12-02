@@ -2031,7 +2031,21 @@ def check(out: Path) -> int:
     return 0 if have == new else 1
 
 
+def utf8_stdio():
+    """Print UTF-8 even where the default is a legacy code page (Windows, output piped to a tool)."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
+def write_text(path, text):
+    """Write UTF-8 with LF line endings on every platform."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description=f"Extract the D&D 5e SRD from the {REPO} release zip.")
     ap.add_argument("--tag", metavar="TAG", help="release tag, e.g. release-6.0.5 or 6.0.5 (default: latest)")
     ap.add_argument("--out", default=Path(__file__).resolve().parent.parent / "data", type=Path,
@@ -2102,10 +2116,10 @@ def main():
     for (ed, fname), lines in files.items():
         (a.out / ed).mkdir(exist_ok=True)
         lines = sorted(set(lines), key=str.lower)
-        (a.out / ed / f"{fname}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_text(a.out / ed / f"{fname}.txt", "\n".join(lines) + "\n")
     for ed, lines in index.items():
-        (a.out / ed / "index.txt").write_text("\n".join(sorted(set(lines), key=str.lower)) + "\n", encoding="utf-8")
-    (a.out / "VERSION").write_text(f"{tag} {asset_url(tag)}\n", encoding="utf-8")
+        write_text(a.out / ed / "index.txt", "\n".join(sorted(set(lines), key=str.lower)) + "\n")
+    write_text(a.out / "VERSION", f"{tag} {asset_url(tag)}\n")
     for k, v in sorted(stats.items()):
         print(f"{v:6} {k}")
     print(f"-> {a.out}")

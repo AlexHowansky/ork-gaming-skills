@@ -9,7 +9,7 @@ All paths below are relative to the skill directory, which is the directory that
 
 ## How to look things up
 
-Run the lookup script from a shell or code execution tool. It needs Python 3 and nothing else. Call it by its absolute path: join the skill directory and `scripts/search.py`, e.g. `python3 /path/to/skills/hero/scripts/search.py "Flight"`.
+Run the lookup script from a shell or code execution tool. It needs Python 3 and nothing else. Call it by its absolute path: join the skill directory and `scripts/search.py`, e.g. `python3 /path/to/skills/hero/scripts/search.py "Flight"`. Quote the path, since it may contain spaces. If `python3` isn't found (as on Windows), use `python` or `py -3` instead.
 - `search.py "Name" ["Name2" ...]` prints full records with one field per line. It matches exact names (or exact `id`s, e.g. `ENERGYBLAST`) first, then prefixes, then substrings, case-insensitive. You can pass several names in one call. 6e results come before 5e.
 - `search.py -s 'regex'` runs a full-text search and lists matching record names with context. Use it for concepts or when you don't know the name.
 - Options:
@@ -18,7 +18,7 @@ Run the lookup script from a shell or code execution tool. It needs Python 3 and
   - `-t <system>`: limit to one HERO Designer template, e.g. `Main6E`, `Vehicle6E`, `Base`.
   - `-n N`: maximum number of results.
   - `-r`: raw single-line output.
-- Don't open the data files with file-viewing or file-search tools. Some records are several KB on one line, and many of those tools truncate long lines or load far too much text. Plain `grep` in a shell is fine, e.g. `grep -i '^flight|' data/6e/powers.txt`.
+- Don't open the data files with file-viewing or file-search tools. Some records are several KB on one line, and many of those tools truncate long lines or load far too much text. Plain `grep` in a shell is fine, e.g. `grep -i '^flight|' data/6e/powers.txt`. In PowerShell, use `Select-String '^flight\|' data/6e/powers.txt`.
 - If you can't run commands, search the data files with whatever search your platform offers, looking for the record name at the start of a line followed by `|`. Say that you couldn't run the lookup script, and don't fill gaps from memory without saying so.
 
 Strategy:

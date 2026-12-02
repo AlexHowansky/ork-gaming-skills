@@ -267,9 +267,11 @@ result without meaning to. Every opposition roll must be a real roll.
 2. **Roll with a tool.** If you have a shell or code execution tool (a terminal,
    or a sandbox such as ChatGPT's Code Interpreter / data analysis), use it for
    every opposition roll, for example:
-   * `shuf -i 1-6 -n 3 -r` (three d6), or
    * `python3 -c "import random as r; print(r.choices(range(1, 7), k=3))"`
-     (three d6).
+     (three d6; use `python` or `py -3` if `python3` isn't found, as on
+     Windows), or
+   * `shuf -i 1-6 -n 3 -r` (three d6, in a Unix shell), or
+   * `Get-Random -Minimum 1 -Maximum 7` (one d6, in PowerShell).
 
    Roll at the same time you prompt the player, so the result is fixed before
    their total is known. Don't announce the result until the player reports
@@ -694,10 +696,11 @@ Preparation.
 
 If you have a shell or code execution tool, use the real system time.
 
-* **When play begins** (after Preparation), run `date` (or Python
-  `datetime.now()`). Note the start time and the planned end time (start +
-  estimated duration), and record both in the GM notes file so they survive if
-  the conversation is summarized during a long session. If this session was
+* **When play begins** (after Preparation), run `date` (`Get-Date` in
+  PowerShell, or Python `datetime.now()`). Note the start time and the
+  planned end time (start + estimated duration), and record both in the GM
+  notes file so they survive if the conversation is summarized during a long
+  session. If this session was
   seeded from a previous session log, include that in the notes.
 * **At every scene change**, check the time again. Compute the percentage of the
   session elapsed and compare it to the pacing phases above. If the story is

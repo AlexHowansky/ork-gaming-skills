@@ -36,7 +36,7 @@ def require_data(game):
 def records(game=None, fname=None, system=None):
     """Yield (edition, file stem, line) for every record, streaming from disk."""
     for g, f in files(game, fname):
-        with f.open() as fh:
+        with f.open(encoding="utf-8") as fh:
             for line in fh:
                 if system and line.split("|", 3)[2:3] != [system]:
                     continue
@@ -104,7 +104,15 @@ def search(rx, a):
         print("... (limit reached; narrow with -f/-g/-t or a tighter regex)")
 
 
+def utf8_stdio():
+    """Print UTF-8 even where the default is a legacy code page (Windows, output piped to a tool)."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("terms", nargs="+")
     ap.add_argument("-s", action="store_true", help="full-text regex search")

@@ -546,7 +546,7 @@ def spellcasting(items):
     return " // ".join(out)
 
 
-GEAR = {"weapon", "armor", "shield", "equipment", "consumable", "treasure", "backpack", "ammo"}
+GEAR = ("weapon", "armor", "shield", "equipment", "consumable", "treasure", "backpack", "ammo")  # tuple, not set: the order of each pregen's gear list must not change between runs
 
 
 def f_npc(d, s, pack):
@@ -736,7 +736,21 @@ def check(out: Path) -> int:
     return 1 if stale else 0
 
 
+def utf8_stdio():
+    """Print UTF-8 even where the default is a legacy code page (Windows, output piped to a tool)."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
+def write_text(path, text):
+    """Write UTF-8 with LF line endings on every platform."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description=f"Extract from {REPO} release {ASSET} files.")
     for game in GAMES:
         ap.add_argument(f"--{game}", metavar="TAG", help=f"release tag, e.g. {game}-8.5.1 or 8.5.1 (default: latest)")
@@ -795,11 +809,11 @@ def main():
             old.unlink()
         for fname, lines in files.items():
             lines.sort(key=str.lower)
-            (out / f"{fname}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            write_text(out / f"{fname}.txt", "\n".join(lines) + "\n")
         index.sort(key=str.lower)
-        (out / "index.txt").write_text("\n".join(index) + "\n", encoding="utf-8")
-    (a.out / "sources.txt").write_text("\n".join(f"{c}|{t}" for c, t in sorted(TITLES.items())) + "\n", encoding="utf-8")
-    (a.out / "VERSION").write_text("".join(f"{t} {asset_url(t)}\n" for t in tags.values()), encoding="utf-8")
+        write_text(out / "index.txt", "\n".join(index) + "\n")
+    write_text(a.out / "sources.txt", "\n".join(f"{c}|{t}" for c, t in sorted(TITLES.items())) + "\n")
+    write_text(a.out / "VERSION", "".join(f"{t} {asset_url(t)}\n" for t in tags.values()))
     for k, v in sorted(stats.items()):
         print(f"{v:6} {k}")
 

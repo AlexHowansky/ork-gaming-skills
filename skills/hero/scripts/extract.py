@@ -280,7 +280,21 @@ def override(base, over):
     return o
 
 
+def utf8_stdio():
+    """Print UTF-8 even where the default is a legacy code page (Windows, output piped to a tool)."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
+def write_text(path, text):
+    """Write UTF-8 with LF line endings on every platform."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rules", help="rules directory written by ork-hero-extract-rules")
     ap.add_argument("--out", default=str(HERE.parent / "data"), help="output directory")
@@ -290,8 +304,8 @@ def main():
     if rules is None:
         sys.exit("no rules directory found (looked for manifest.json in: " + ", ".join(c for c in cands if c) +
                  "); run `npx ork-hero-extract-rules /path/to/HD6.jar` or pass --rules")
-    manifest = json.loads((rules / "manifest.json").read_text())
-    tpls = {t["id"]: json.loads((rules / (t["id"] + ".json")).read_text()) for t in manifest["templates"]}
+    manifest = json.loads((rules / "manifest.json").read_text(encoding="utf-8"))
+    tpls = {t["id"]: json.loads((rules / (t["id"] + ".json")).read_text(encoding="utf-8")) for t in manifest["templates"]}
     meta = {t["id"]: t for t in manifest["templates"]}
     out = Path(a.out)
     total = 0
@@ -351,12 +365,12 @@ def main():
             old.unlink()
         index = []
         for fname, lines in files.items():
-            (d / (fname + ".txt")).write_text("".join(l + "\n" for l in lines))
+            write_text(d / (fname + ".txt"), "".join(l + "\n" for l in lines))
             index += ["%s|%s %s|%s" % (p[0], p[1], p[2], fname) for p in (l.split("|", 3) for l in lines)]
             total += len(lines)
             print(f"{edition}/{fname}.txt: {len(lines)} records")
-        (d / "index.txt").write_text("".join(l + "\n" for l in index))
-    (out / "VERSION").write_text(
+        write_text(d / "index.txt", "".join(l + "\n" for l in index))
+    write_text(out / "VERSION",
         f"HERO Designer {manifest.get('appVersion', '?')} ({manifest.get('sourceJar', '?')}), "
         f"rules extracted {manifest.get('extractedAt', '?')}\n")
     print(f"{total} records -> {out}")
