@@ -1,0 +1,52 @@
+{
+  "name": "ork-gaming-skills",
+  "owner": {
+    "name": "Alex Howansky",
+    "email": "alex.howansky@gmail.com"
+  },
+  "metadata": {
+    "description": "AI skills for tabletop role-playing games."
+  },
+  "plugins": [
+    {
+      "name": "cypher",
+      "source": "./",
+      "description": "Cypher System rules reference.",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/cypher"]
+    },
+    {
+      "name": "dnd5e",
+      "source": "./",
+      "description": "D&D 5th Edition rules reference (2024 SRD 5.2 and 2014 SRD 5.1).",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/dnd5e"]
+    },
+    {
+      "name": "hero",
+      "source": "./",
+      "description": "HERO System (5th and 6th Edition) character-building reference.",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/hero"]
+    },
+    {
+      "name": "one-shot",
+      "source": "./",
+      "description": "Virtual AI game master for a Roll For Shoes one-shot adventure.",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/one-shot"]
+    },
+    {
+      "name": "pf2e",
+      "source": "./",
+      "description": "Pathfinder 2e (remaster) and Starfinder 2e rules reference.",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/pf2e"]
+    }
+  ]
+}
