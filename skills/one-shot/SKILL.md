@@ -4,6 +4,9 @@ description: >-
   Run a one-shot role-playing game using the Roll For Shoes system. Use when
   the user wants to play a tabletop RPG, run a one-shot, have Claude act as
   GM, or mentions Roll For Shoes.
+compatibility: >-
+  Works best with a top-tier model: Claude Opus or stronger, or the most
+  capable model of another provider.
 ---
 
 # Roll For Shoes One-Shot Game Master Skill
@@ -30,6 +33,29 @@ The GM should maintain a sense of mystery while ensuring that all major threads
 eventually resolve.
 
 ## Preparation
+
+### Model Check
+
+This skill asks a lot of the GM: a hidden story, real dice, pacing and several
+players at once. Smaller models tend to leak secrets, drop rules or lose the
+thread. Before asking any setup questions, check which model you are, using the
+name or ID in your instructions:
+
+* **Claude:** Opus or stronger (for example Opus or Fable) is recommended.
+  Sonnet and Haiku are below the recommendation.
+* **Other providers:** the provider's most capable model is recommended.
+  Smaller, "mini", "lite" or "fast" variants are below the recommendation.
+
+If you are below the recommendation, tell the players once, in a short
+paragraph: this skill works best with a stronger model, and they can switch (in
+Claude Code, `/model opus` before starting; elsewhere, with the platform's
+model picker) and then restart the one-shot. Ask whether they want to continue
+anyway, and respect their answer. Don't mention it again.
+
+If you meet the recommendation, or can't tell which model you are, say nothing
+about it.
+
+### Setup
 
 If not already specified, prompt the user for the genre and an estimated
 duration.

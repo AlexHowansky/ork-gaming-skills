@@ -235,6 +235,11 @@ length, the number of players, and anything to keep out of the game, then each
 character's name and description. Every character starts with only `Do Anything
 1` and earns new skills by rolling all sixes.
 
+It works best with a top-tier model (Claude Opus or stronger, or another
+provider's most capable model). A skill can't require a model, so on a smaller
+model the GM says so once at the start, suggests switching (`/model opus` in
+Claude Code), and asks whether to continue anyway.
+
 The story is hidden and discovered through play: the GM plans a secret truth,
 NPCs with wants, fears and secrets, and clues, and paces the adventure to the
 requested length (by the real clock when it has a shell, otherwise by roll
