@@ -257,6 +257,11 @@ lowers it; bad terrain, time pressure, or a desperate gamble raises it.
 
 ### Rolling the Opposition Dice
 
+Never skip the player's roll during an opposed roll, even if you already know
+they cannot succeed. A failure is what earns the player 1 XP, so the player
+always rolls their own dice and reports them. Don't narrate the outcome or skip
+ahead to the failure result.
+
 Never make up the opposition dice. Numbers you invent are not random, and
 because you will often already know the player's total, it is easy to fudge the
 result without meaning to. Every opposition roll must be a real roll.
@@ -274,10 +279,12 @@ result without meaning to. Every opposition roll must be a real roll.
    * `Get-Random -Minimum 1 -Maximum 7` (one d6, in PowerShell).
 
    Roll at the same time you prompt the player, so the result is fixed before
-   their total is known. Don't announce the result until the player reports
-   their roll, then report the dice exactly as the tool returned them. If your
-   platform shows tool output to the players, that's fine: the roll is still
-   fixed before they report.
+   their total is known. Do not show or mention the opposition result, in your
+   message or in visible tool output, until the player has reported their own
+   roll. Then report the dice exactly as the tool returned them. If the platform
+   shows tool output to the players, use a command whose output stays hidden, or
+   have a player roll the opposition instead (see step 3), so the result does not
+   leak before they report.
 3. **No tool? Have a player roll it.** If you cannot run code, ask a player to
    roll the opposition dice along with their own, and use their numbers exactly
    as given.
@@ -365,15 +372,28 @@ make one up that is relevant to the attempted task, and inform the player what
 you selected.
 
 Skills cap at level 4. If the player rolls all sixes on a level 4 skill, they
-gain a new sibling skill at level 4: another nonsensically specific skill under
-the same level 3 parent, based on the action they just attempted.
+gain a new sibling skill at level 4: another very specific skill under the same
+level 3 parent, based on the action they just attempted.
 
 The new skill must be specific to the action performed (not specific to the
 skill used), one level higher than the skill used, and of a narrower scope.
 
-The level 2 skill should be fairly generic. The level 3 skill should be focused
-on one thing or a small group of things. The level 4 skill should be
-nonsensically specific.
+Level 2 skills should be fairly generic, usually just one word, but not always.
+It should represent general competence at something. Examples include but aren't
+limited to: Stealth, Athletics, Fighting, Throwing, Lifting, Acting, First Aid,
+Navigation, Balance, Intuition, Persuasion, Repair, Improvisation, Perception.
+
+Level 3 skills should be focused to a narrower group of things and are usually
+two words, not not always. It should represent a developed ability beyond basic
+competence. Examples include but aren't limited to: Sword Fighting, Forensic
+Analysis, Wilderness Survival, Computer Pickpocketing, Hacking, Animal Training,
+Improvised Weapons, Escape Restraints, Blend Into A Crowd.
+
+Level 4 skills should be very specific and represent specialized expertise,
+usually multiple words. Examples include but aren't limited to: Shooting From
+Horseback, Climbing While Wearing Armor, Negotiating Hostage Situations, Bomb
+Diffusing, Reading Ancient Egyptian Hieroglyphics, Identifying Someone by Their
+Footsteps.
 
 Avoid awarding the same skill to more than one player in a single session.
 
