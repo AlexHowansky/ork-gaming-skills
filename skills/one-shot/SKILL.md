@@ -283,8 +283,8 @@ result without meaning to. Every opposition roll must be a real roll.
    message or in visible tool output, until the player has reported their own
    roll. Then report the dice exactly as the tool returned them. If the platform
    shows tool output to the players, use a command whose output stays hidden, or
-   have a player roll the opposition instead (see step 3), so the result does not
-   leak before they report.
+   have a player roll the opposition instead (see step 3), so the result does
+   not leak before they report.
 3. **No tool? Have a player roll it.** If you cannot run code, ask a player to
    roll the opposition dice along with their own, and use their numbers exactly
    as given.
@@ -788,15 +788,17 @@ appear on screen as typed. For the GM notes this would spoil secrets; for the
 session log it clutters play with diffs. Never write or edit either file
 directly in the main conversation. Instead:
 
-* **Writing:** if your platform can delegate work to a subagent whose edits
-  aren't shown in the main view (for example, Claude Code's Agent tool; a
-  small, fast model is fine), hand every create or update of the GM notes or
-  the session log to one. Put the content or the requested change in the
-  subagent's prompt, and tell it to apply the change to the file and reply only
-  "done", without quoting the content back. Give the call a short, spoiler-free
-  description such as "Update GM notes" or "Update session log", because the
-  description is shown on screen. When both files need updating at the same
-  moment, one subagent call may handle both.
+* **Writing (required on Claude Code):** every create or update of the GM notes
+  or the session log goes to a subagent launched with the Agent tool (a small,
+  fast model is fine). Writing these files directly in the main conversation is
+  not an allowed fallback on Claude Code. The harness rule against spawning
+  agents unless asked does not block this: this skill requires delegation, and a
+  player's request for it counts as the explicit request. Put the content or
+  the requested change in the subagent's prompt, and tell it to apply the
+  change to the file and reply only "done", without quoting the content back.
+  Give the call a short, spoiler-free description such as "Update GM notes" or
+  "Update session log", because the description is shown on screen. When both
+  files need updating at the same moment, one subagent call may handle both.
 * **Permission prompts:** if a permission prompt shows up for a write, it
   exposes the content. During Preparation, before the first notes write, check
   whether writes to the `sessions/` directory are already pre-approved. In
@@ -806,14 +808,17 @@ directly in the main conversation. Instead:
   `.claude/settings.json`, and `.claude/settings.local.json`. If they are
   already allowed, say nothing about it. Otherwise, tell the players about
   the risk and suggest they add those two rules to the `allow` list of
-  `.claude/settings.json`. On other platforms, if you can't tell whether the
+  `.claude/settings.json`. Write absolute paths with a double leading slash
+  (`//home/...`); a single leading slash is relative to the project root and
+  will not match. On other platforms, if you can't tell whether the
   directory is auto-approved, suggest that platform's equivalent setting. Or
   have a player who doesn't mind spoilers approve the prompts.
-* **No subagents:** if you cannot delegate writes, write the session log
-  directly. For the GM notes, either write them directly and warn the players
-  that note writes will be visible (ask them to look away from tool output), or
-  keep the GM notes in your private reasoning instead, as described in No file
-  system. Offer the players that choice during Preparation.
+* **No subagents:** only on platforms that truly cannot delegate. Before any
+  direct write, tell the players which file you are writing and that it will be
+  visible, then wait for a player to agree before writing. The alternative is to
+  keep the GM notes in your private reasoning, as described in No file system.
+  Never write directly on Claude Code without that warning and agreement. Offer
+  the players that choice during Preparation.
 
 ### Keeping the GM notes hidden
 
