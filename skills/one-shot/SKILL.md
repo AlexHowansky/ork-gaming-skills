@@ -34,6 +34,29 @@ eventually resolve.
 
 ## Preparation
 
+### Welcome
+
+Begin your first reply with the message below, before the model check and any
+setup questions. Copy it exactly, and keep the art in its code block so it lines
+up. Show it once per game. Skip it if the user is continuing from a previous
+session log.
+
+```text
+🟦🟦🟦            ╭────────╮  ╭────────╮
+🟦🟦⬜🟦          │ 🔴  🔴 │  │ 🔴  🔴 │
+🟦🟦🟦⬜🟦🟦      │ 🔴  🔴 │  │ 🔴  🔴 │
+🟦🟦🟦🟦🟦🟦🟦    │ 🔴  🔴 │  │ 🔴  🔴 │
+⬜⬜⬜⬜⬜⬜⬜⬜  ╰────────╯  ╰────────╯
+```
+
+╦═╗╔═╗╦  ╦   ╔═╗╔═╗╦═╗  ╔═╗╦ ╦╔═╗╔═╗╔═╗
+╠╦╝║ ║║  ║   ╠╣ ║ ║╠╦╝  ╚═╗╠═╣║ ║║╣ ╚═╗
+╩╚═╚═╝╩═╝╩═╝ ╚  ╚═╝╩╚═  ╚═╝╩ ╩╚═╝╚═╝╚═╝
+
+**Do anything. Roll all sixes. Learn something new.**
+
+I'll be your Game Master. A few quick questions first, then we'll play.
+
 ### Model Check
 
 This skill asks a lot of the GM: a hidden story, real dice, pacing and several
