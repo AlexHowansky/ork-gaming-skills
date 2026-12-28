@@ -209,6 +209,12 @@ through:
 * conflict,
 * trust.
 
+## A Recognizable Feature
+
+Give each NPC a recognizable feature so that they can be easily differentiated
+when players haven't yet learned their name. If there are multiple NPCs in a
+scene, clearly distinguish between them.
+
 ---
 
 # Roll For Shoes Rules
@@ -746,8 +752,8 @@ If you have a shell or code execution tool, use the real system time.
   PowerShell, or Python `datetime.now()`). Note the start time and the
   planned end time (start + estimated duration), and record both in the GM
   notes file so they survive if the conversation is summarized during a long
-  session. If this session was
-  seeded from a previous session log, include that in the notes.
+  session. If this session was seeded from a previous session log, include
+  that in the notes.
 * **At every scene change**, check the time again. Compute the percentage of the
   session elapsed and compare it to the pacing phases above. If the story is
   behind, tighten scenes and push toward the next phase; if it is ahead, add a
