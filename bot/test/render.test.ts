@@ -1,6 +1,6 @@
 // Tests for the data store and rendering.
-// Needs extracted data (skills/pf2e/scripts/extract.py); the HERO, Cypher and D&D tests also need
-// the hero, cypher and dnd5e extractors (skills/<skill>/scripts/extract.py) and are skipped without them.
+// Needs extracted data (skills/pf2e/scripts/extract.py); the HERO, Cypher, D&D and Shadowrun tests also need
+// the hero, cypher, dnd5e and shadowrun extractors (skills/<skill>/scripts/extract.py) and are skipped without them.
 import { beforeAll, describe, expect, test } from "bun:test";
 import * as render from "../src/render";
 import { encode, nameOf, SEP, Store, type Rec } from "../src/store";
@@ -8,6 +8,7 @@ import { encode, nameOf, SEP, Store, type Rec } from "../src/store";
 const hero = await Store.loadHero();
 const cypher = await Store.loadCypher();
 const dnd = await Store.loadDnd();
+const sr = await Store.loadShadowrun();
 
 let store: Store;
 beforeAll(async () => {
@@ -293,5 +294,32 @@ describe.skipIf(!dnd.records.length)("dnd", () => {
         expect(p.length).toBeLessThanOrEqual(4096);
         expect(p.split("```").length % 2).toBe(1);
       }
+  });
+});
+
+describe.skipIf(!sr.records.length)("shadowrun", () => {
+  const first = (query: string) => sr.find(query)[0]!;
+
+  test("page name alone matches 'Topic > Page'", () => {
+    expect(sr.find("PAN").map(nameOf)).toEqual(["Matrix > PAN"]);
+  });
+
+  test("encoded pick finds the record again", () => {
+    for (const rec of sr.records) expect(sr.find(encode(rec))).toEqual([rec]);
+  });
+
+  test("matrix action", () => {
+    const r = render.render(first("Brute Force"));
+    expect(r.pages[0]).toStartWith("*Matrix action*\n**Action** Major · **Access** ");
+    expect(r.pages[0]).toContain("\n**Test** Cracking (Cybercombat) + Logic\n**Opposed by** Willpower + Firewall\n");
+    expect(render.footer(r)).toBe("Shadowrun 6e · Core Rulebook");
+  });
+
+  test("every label is known", () => {
+    for (const rec of sr.records) expect(render.render(rec).pages.join("\n")).not.toMatch(/^[a-z]{1,12}:\S/m);
+  });
+
+  test("limits", () => {
+    for (const rec of sr.records) for (const p of render.render(rec).pages) expect(p.length).toBeLessThanOrEqual(4096);
   });
 });

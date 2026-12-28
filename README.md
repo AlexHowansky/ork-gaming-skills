@@ -16,6 +16,7 @@ separate skill. Available game systems include:
 - `hero` [HERO System 5th and 6th Edition](#hero-system)
 - `pf2e` [Pathfinder 2nd Edition](#pathfinderstarfinder)
 - `sf2e` [Starfinder 2nd Edition](#pathfinderstarfinder)
+- `shadowrun` [Shadowrun 6th Edition (partial)](#shadowrun)
 
 These skills are triggered when you ask a question with the associated game
 system tag. For example:
@@ -48,8 +49,8 @@ with the rules reference skills noted above.
 - Python 3.6 or later (standard library only)
 - Network access to github.com
 - An AI tool that supports skills (`SKILL.md` folders), such as Claude Code or
-  Codex CLI. The rules skills (`pf2e`, `hero`, `cypher`, `dnd5e`) need a shell
-  or code execution tool with Python 3 to run their lookup scripts. The
+  Codex CLI. The rules skills (`pf2e`, `hero`, `cypher`, `dnd5e`,
+  `shadowrun`) need a shell or code execution tool with Python 3 to run their lookup scripts. The
   `one-shot` skill also works in ChatGPT; see [Using it without
   Claude](#using-it-without-claude).
 
@@ -223,6 +224,45 @@ release tag and asset URL. The SRD 5.1 and SRD 5.2 are © Wizards of the Coast
 LLC, licensed under
 [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
 
+### Shadowrun
+
+Extracts Shadowrun 6th Edition (Sixth World) reference data from the
+[shadowrun6-eden](https://github.com/yjeroen/foundry-shadowrun6-eden) Foundry
+VTT system and turns it into the same compact format. It also provides a skill
+(`shadowrun`) so the AI looks up rules there first.
+
+**This one is partial.** Shadowrun has no free rules document, and the Foundry
+system ships very little rules content:
+
+- Included: Matrix actions, IC, combat actions, programs, Edge boosts and
+  actions, skills and specializations, complex form tests, sprite powers, weapon
+  and armor mods, a few qualities, status names, and some Matrix, legwork and
+  optional rules notes. That's about 300 short records.
+- Not included: spells, weapons, armor, cyberware, vehicles, critters, character
+  creation, or the core rules chapters. The skill tells the AI to say so when
+  the data doesn't have an answer.
+
+The data comes from the `shadowrun6-eden-release-X.Y.Z.zip` file attached to
+each upstream release. The zip is about 77 MB, almost all of it art.
+`extract.py` fetches only the compendium packs, the English language file and
+two source files (under 1 MB) with HTTP range requests. It reads the tables in
+those source files as data and never runs them. If upstream changes their
+layout, it stops with an error and leaves the installed data alone.
+
+```sh
+# extract from the latest release
+skills/shadowrun/scripts/extract.py
+# pin a specific release (release-4.0.11)
+skills/shadowrun/scripts/extract.py --tag 4.0.11
+# update only when a newer release exists
+skills/shadowrun/scripts/extract.py --check || skills/shadowrun/scripts/extract.py
+```
+
+Nothing is written to disk except the output in `skills/shadowrun/data/` next to
+the script. Pass `--out DIR` to write somewhere else. `data/VERSION` records the
+release tag and asset URL. The game text belongs to Shadowrun's publishers, so,
+like the HERO data, the generated data stays local and isn't committed.
+
 ### One-shot Game Master
 
 The `one-shot` skill has an AI act as Game Master for a short one-shot adventure
@@ -294,8 +334,8 @@ The same `SKILL.md` works outside Claude Code:
 ./install_skills.sh
 ```
 
-This symlinks `skills/pf2e`, `skills/hero`, `skills/cypher`, `skills/dnd5e` and
-`skills/one-shot` into `~/.claude/skills/`, for Claude Code. Pass skill names
+This symlinks `skills/pf2e`, `skills/hero`, `skills/cypher`, `skills/dnd5e`,
+`skills/shadowrun` and `skills/one-shot` into `~/.claude/skills/`, for Claude Code. Pass skill names
 (`./install_skills.sh pf2e`) to link only some. Extract the data first
 (`one-shot` needs none). Start a new Claude Code session afterwards so the
 skills load.
@@ -304,7 +344,7 @@ skills load.
 
 The repo is also a Claude Code plugin marketplace
 (`.claude-plugin/marketplace.json`) with one plugin per skill: `cypher`,
-`dnd5e`, `hero`, `one-shot` and `pf2e`. In Claude Code, add the marketplace and
+`dnd5e`, `hero`, `one-shot`, `pf2e` and `shadowrun`. In Claude Code, add the marketplace and
 then install the plugins you want:
 
 ```
@@ -320,7 +360,7 @@ the shell: `claude plugin marketplace add AlexHowansky/ork-gaming-skills`, then
 `claude plugin install one-shot@ork-gaming-skills`.
 
 The generated `data/` folders aren't committed, so the rules plugins (`pf2e`,
-`hero`, `cypher`, `dnd5e`) arrive without data. `one-shot` needs none and works
+`hero`, `cypher`, `dnd5e`, `shadowrun`) arrive without data. `one-shot` needs none and works
 right away. For the rules skills, `install_skills.sh` with data you extracted
 yourself is the simpler route.
 
@@ -334,7 +374,7 @@ For example, for Codex CLI:
 
 ```sh
 mkdir -p ~/.agents/skills
-for s in pf2e hero cypher dnd5e one-shot; do
+for s in pf2e hero cypher dnd5e shadowrun one-shot; do
   ln -sfn "$PWD/skills/$s" ~/.agents/skills/$s
 done
 ```
@@ -381,11 +421,19 @@ $D "Grappled"                        # finds "Rules Glossary > Grappled"
 $D -s 'opportunity attack' -f rules  # full-text regex search
 ```
 
+```sh
+R=skills/shadowrun/scripts/search.py
+$R "Brute Force"                     # a Matrix action, with its test
+$R "PAN"                             # finds "Matrix > PAN"
+$R -s '.' -f edge -n 100             # list a whole category
+$R -s 'link-lock'                    # full-text regex search
+```
+
 
 ## Discord bot
 
 A Bun/TypeScript Discord bot in `bot/` (discord.js) answers `/pf <query>`, `/sf
-<query>`, `/hero <query>`, `/cypher <query>` and `/dnd <query>`. It reads the
+<query>`, `/hero <query>`, `/cypher <query>`, `/dnd <query>` and `/sr <query>`. It reads the
 same data files as the skills and doesn't need Python.
 
 `/pf` searches Pathfinder 2e. `/sf` searches Pathfinder 2e and Starfinder 2e
@@ -402,7 +450,8 @@ been extracted. `/dnd` searches the D&D 5e 2024 and 2014 rules together, 2024
 first. Each result says which edition it's from, and a rules glossary entry can
 be found by its bare name (e.g. `Grappled` finds `Rules Glossary > Grappled`).
 Monsters with background text get a **Lore** button. `/dnd` is only registered
-if the D&D data has been extracted. Names autocomplete as you type. Results are
+if the D&D data has been extracted. `/sr` searches the partial Shadowrun 6e data
+and is only registered if that has been extracted. Names autocomplete as you type. Results are
 private to the person who asked, with a **Share to channel** button to post
 them. When a query matches several records (including the same name in both
 games), a dropdown lets you switch between them. Long records page with ◀ ▶, and
@@ -421,14 +470,14 @@ Setup:
    `https://discord.com/oauth2/authorize?client_id=<APPLICATION_ID>&scope=bot+applications.commands&permissions=19456`
    (View Channels, Send Messages, Embed Links).
 4. Register the slash commands with `--sync` (below) once, and again whenever
-   the command definitions change or you add or remove the HERO, Cypher or D&D
-   data. Global commands can take a while to appear. Set `GUILD_ID` in the env
+   the command definitions change or you add or remove the HERO, Cypher, D&D or
+   Shadowrun data. Global commands can take a while to appear. Set `GUILD_ID` in the env
    file to sync to a single server instantly while testing.
 
 The bot loads all data into memory at startup, so restart the service after
 `skills/pf2e/scripts/extract.py`, `skills/hero/scripts/extract.py`,
-`skills/cypher/scripts/extract.py` or `skills/dnd5e/scripts/extract.py` updates
-the data.
+`skills/cypher/scripts/extract.py`, `skills/dnd5e/scripts/extract.py` or
+`skills/shadowrun/scripts/extract.py` updates the data.
 
 ### Bun
 
@@ -440,7 +489,7 @@ bun install
 # set DISCORD_TOKEN; Bun loads .env automatically
 cp .env.example .env && chmod 600 .env
 
-# register /pf, /sf, /hero, /cypher and /dnd, then keep running
+# register /pf, /sf, /hero, /cypher, /dnd and /sr, then keep running
 # (later runs: bun run start)
 bun run sync
 # also log each interaction and gateway event to the console
@@ -451,6 +500,7 @@ bun src/bot.ts --preview "Laser Pistol" --sf   # same, for /sf
 bun src/bot.ts --preview "Flight" --hero        # same, for /hero
 bun src/bot.ts --preview "Warrior" --cypher     # same, for /cypher
 bun src/bot.ts --preview "Adult Red Dragon" --dnd   # same, for /dnd
+bun src/bot.ts --preview "Brute Force" --sr     # same, for /sr
 bun test
 bun run typecheck
 ```
@@ -496,6 +546,13 @@ skills/dnd5e/
   data/                       # generated, not committed (see .gitignore)
     VERSION                   # release tag
     2024/*.txt  2014/*.txt    # one file per category, plus index.txt
+skills/shadowrun/
+  SKILL.md                    # when the AI uses the skill; what's missing; format
+  scripts/search.py           # lookup / search tool
+  scripts/extract.py          # release zip (packs, language file, config) -> data/
+  data/                       # generated, not committed (see .gitignore)
+    VERSION                   # release tag
+    *.txt                     # one file per category, plus index.txt
 skills/one-shot/
   SKILL.md                    # Roll For Shoes GM instructions; no data/scripts
 bot/

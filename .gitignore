@@ -5,5 +5,6 @@ skills/cypher/data/
 skills/dnd5e/data/
 skills/hero/data/
 skills/pf2e/data/
+skills/shadowrun/data/
 skills/one-shot/sessions
 *.pyc

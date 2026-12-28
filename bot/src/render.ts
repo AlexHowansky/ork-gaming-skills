@@ -9,6 +9,8 @@
  *   Name|kind|label:value|...|text
  * D&D 5e record format (see skills/dnd5e/SKILL.md):
  *   Name|kind|label:value|...|text
+ * Shadowrun 6e record format (see skills/shadowrun/SKILL.md):
+ *   Name|kind|label:value|...|text
  */
 import type { Rec } from "./store";
 
@@ -20,14 +22,16 @@ function dict<T>(o: Record<string, T>): Record<string, T> {
 export const PAGE = 4000; // embed description limit is 4096
 export const COLORS: Record<string, number> = dict({
   pf2e: 0x5d0000, sf2e: 0x1f6fb2, "6e": 0xc9a227, "5e": 0x7a5c12, cypher: 0x2a9d8f,
-  dnd2024: 0xe40712, dnd2014: 0x8b1a10,
+  dnd2024: 0xe40712, dnd2014: 0x8b1a10, sr6: 0xb8207f,
 });
 export const GAME_NAMES: Record<string, string> = dict({
   pf2e: "Pathfinder 2e", sf2e: "Starfinder 2e", "6e": "HERO System 6e", "5e": "HERO System 5e",
   cypher: "Cypher System", dnd2024: "D&D 5e (2024)", dnd2014: "D&D 5e (2014)",
+  sr6: "Shadowrun 6e",
 });
 export const GAME_TAGS: Record<string, string> = dict({
   pf2e: "PF2e", sf2e: "SF2e", "6e": "6e", "5e": "5e", cypher: "Cypher", dnd2024: "D&D 2024", dnd2014: "D&D 2014",
+  sr6: "SR6",
 });
 const HERO_GAMES = new Set(["6e", "5e"]);
 
@@ -351,6 +355,7 @@ export function render(rec: Rec): Rendered {
   if (HERO_GAMES.has(rec[0])) return renderHero(rec);
   if (rec[0] === "cypher") return renderCypher(rec);
   if (DND_GAMES.has(rec[0])) return renderDnd(rec);
+  if (rec[0] === "sr6") return renderShadowrun(rec);
   const [r, rest] = parse(rec);
   const header = r.kind ? `*${esc(r.kind.charAt(0).toUpperCase() + r.kind.slice(1))}*` : "";
   // traits first; stable otherwise
@@ -525,6 +530,40 @@ function renderCypher(rec: Rec): Rendered {
   }
   const header = r.kind ? `*${esc(r.kind.charAt(0).toUpperCase() + r.kind.slice(1))}*` : "";
   r.pages = paginate([...(header ? [header] : []), ...(short.length ? [short.join(" · ")] : []), ...body]);
+  return r;
+}
+
+// Shadowrun 6e
+
+const SR_LABELS: Record<string, string> = dict({
+  act: "Action", test: "Test", def: "Opposed by", thr: "Threshold", access: "Access", legal: "Legality",
+  linked: "Linked to", tgt: "Target", cost: "Cost", when: "When", cat: "Category", skill: "Skill", req: "Requires",
+  attr: "Attribute", untrained: "Untrained", specs: "Specializations", dur: "Duration", levels: "Levels",
+  avail: "Availability", price: "Price", rating: "Rating", karma: "Karma",
+});
+const SR_LABEL_RE = /^([a-z]{1,12}):(.*)$/s;
+const SR_OWN_LINE = new Set(["test", "def", "tgt", "specs"]); // the other labels share a line
+
+function renderShadowrun(rec: Rec): Rendered {
+  const [game, stem, line] = rec;
+  const parts = line.split("|");
+  const r: Rendered = {
+    game, stem,
+    name: parts[0]!.replaceAll("¦", "|"),
+    kind: parts[1] ?? "",
+    source: "", remaster: false, xmlid: "", pages: [],
+  };
+  const short: string[] = [];
+  const long: string[] = [];
+  const body: string[] = [];
+  for (const p of parts.slice(2)) {
+    const m = SR_LABEL_RE.exec(p);
+    if (m && m[1] === "src") r.source = m[2]!;
+    else if (m && m[1]! in SR_LABELS) (SR_OWN_LINE.has(m[1]!) ? long : short).push(`**${SR_LABELS[m[1]!]}** ${esc(m[2]!)}`);
+    else body.push(cypherParagraphs(p));
+  }
+  const header = r.kind ? `*${esc(r.kind.charAt(0).toUpperCase() + r.kind.slice(1))}*` : "";
+  r.pages = paginate([...(header ? [header] : []), ...(short.length ? [short.join(" · ")] : []), ...long, ...body]);
   return r;
 }
 

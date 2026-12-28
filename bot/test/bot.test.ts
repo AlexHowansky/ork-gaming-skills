@@ -46,7 +46,7 @@ const button = (payload: any, action: string) =>
   payload.components.flatMap((row: any) => row.components).find((c: any) => c.custom_id?.startsWith(`sf:${action}:`));
 
 test("command definitions", () => {
-  for (const name of ["pf", "sf", "hero", "cypher", "dnd"] as const) {
+  for (const name of ["pf", "sf", "hero", "cypher", "dnd", "sr"] as const) {
     const def = command(name).toJSON();
     expect(def.name).toBe(name);
     expect(def.options?.[0]).toMatchObject({ name: "query", required: true, autocomplete: true });
@@ -257,4 +257,24 @@ test.skipIf(!dnd.records.length)("/dnd: both editions in the dropdown, lore butt
 
 test("/dnd data missing leaves an empty store", async () => {
   expect((await Store.loadDnd("/nonexistent")).records).toEqual([]);
+});
+
+const sr = await Store.loadShadowrun(); // Shadowrun data is optional
+
+test.skipIf(!sr.records.length)("/sr: lookup, dropdown labels and custom ids", async () => {
+  const { i, sent } = slash("Laser Sight,");
+  await lookup(i, sr);
+  const msg = sent[0]!.payload;
+  expect(msg.embeds[0].title).toStartWith("Laser Sight, ");
+  expect(msg.embeds[0].footer.text).toStartWith("Shadowrun 6e");
+  const menu = msg.components[0].components[0];
+  expect(menu.custom_id).toStartWith("sr:pick:");
+  for (const o of menu.options) expect(o.description).toMatch(/^SR6 .* \(gear-mods\)$/);
+  const c = click("sr:next:deadbeef");
+  await component(c.i, sr);
+  expect(c.sent[0]!.payload.content).toBe("This result expired — run /sr again.");
+});
+
+test("/sr data missing leaves an empty store", async () => {
+  expect((await Store.loadShadowrun("/nonexistent")).records).toEqual([]);
 });

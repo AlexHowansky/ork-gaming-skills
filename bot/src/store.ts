@@ -5,8 +5,8 @@
  * are [game, file stem, line] tuples. Store.load() holds PF2e and SF2e for /sf, and its
  * only("pf", ["pf2e"]) the PF2e part for /pf; Store.loadHero() holds HERO System 6e and 5e for
  * /hero; Store.loadCypher() holds the Cypher System SRD for /cypher (game "cypher");
- * Store.loadDnd() holds the D&D 5e 2024 and 2014 SRDs for /dnd (games "dnd2024", "dnd2014"). Lookups
- * cover every game in the store; each record's game travels with it.
+ * Store.loadDnd() holds the D&D 5e 2024 and 2014 SRDs for /dnd (games "dnd2024", "dnd2014");
+ * Store.loadShadowrun() holds the Shadowrun 6e data for /sr (game "sr6"). Lookups cover every game in the store; each record's game travels with it.
  */
 import { readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -28,7 +28,9 @@ export const DEFAULT_DATA = resolve(import.meta.dir, "../../skills/pf2e/data");
 export const DEFAULT_HERO_DATA = resolve(import.meta.dir, "../../skills/hero/data");
 export const DEFAULT_CYPHER_DATA = resolve(import.meta.dir, "../../skills/cypher/data");
 export const DEFAULT_DND_DATA = resolve(import.meta.dir, "../../skills/dnd5e/data");
+export const DEFAULT_SR_DATA = resolve(import.meta.dir, "../../skills/shadowrun/data");
 export const CYPHER = "cypher";
+export const SHADOWRUN = "sr6";
 
 export function nameOf(rec: Rec): string {
   const i = rec[2].indexOf("|");
@@ -108,7 +110,7 @@ export function rankHero(recs: readonly Rec[], name: string): Rec[] {
 /**
  * Like rank(), but the last part of a 'Journal > Page' name also counts as an exact match,
  * so 'Warrior' finds 'Type > Warrior' (like cypher's search.py) and 'Grappled' 'Rules Glossary > Grappled'
- * (like dnd5e's search.py).
+ * (like dnd5e's and shadowrun's search.py).
  */
 export function rankPage(recs: readonly Rec[], name: string): Rec[] {
   const q = name.toLowerCase();
@@ -155,7 +157,7 @@ export class Store {
 
   private constructor(
     readonly data: string,
-    readonly command: "pf" | "sf" | "hero" | "cypher" | "dnd", // slash command it answers; also its component custom id prefix
+    readonly command: "pf" | "sf" | "hero" | "cypher" | "dnd" | "sr", // slash command it answers; also its component custom id prefix
   ) {}
 
   /** PF2e and SF2e records for /sf. */
@@ -220,6 +222,16 @@ export class Store {
     return s;
   }
 
+  /** Shadowrun 6e records for /sr. Empty if the data hasn't been extracted. */
+  static async loadShadowrun(data?: string): Promise<Store> {
+    const s = new Store(data || process.env.SR_DATA || DEFAULT_SR_DATA, "sr");
+    s.records.push(...(await s.read(SHADOWRUN, undefined, s.data)));
+    s.index();
+    const ver = Bun.file(join(s.data, "VERSION"));
+    if (await ver.exists()) s.version.set(SHADOWRUN, (await ver.text()).trim().split(/\s+/)[0] ?? "");
+    return s;
+  }
+
   /** A store for `command` holding only this one's records from `games`, sharing the record data. */
   only(command: Store["command"], games: readonly string[]): Store {
     const s = new Store(this.data, command);
@@ -267,7 +279,7 @@ export class Store {
       if (hits.length) return hits;
       query = name!;
     }
-    const ranker = this.command === "hero" ? rankHero : this.command === "cypher" || this.command === "dnd" ? rankPage : rank;
+    const ranker = this.command === "hero" ? rankHero : ["cypher", "dnd", "sr"].includes(this.command) ? rankPage : rank;
     return ranker(this.records, query.trim());
   }
 

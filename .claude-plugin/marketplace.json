@@ -47,6 +47,14 @@
       "version": "1.0.0",
       "strict": false,
       "skills": ["./skills/pf2e"]
+    },
+    {
+      "name": "shadowrun",
+      "source": "./",
+      "description": "Shadowrun 6th Edition rules reference (partial).",
+      "version": "1.0.0",
+      "strict": false,
+      "skills": ["./skills/shadowrun"]
     }
   ]
 }
